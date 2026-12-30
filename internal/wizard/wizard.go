@@ -355,9 +355,10 @@ func KomodoLoadClientEnvFile() {
 }
 
 func komodoLoadRoleEnv(komodoRole string, komodoAllowed map[string]bool) {
-	komodoLoadDotEnv()
-	komodoLoadJSONConfig(komodoConfigPath(), komodoAllowed)
+	// Each source fills only keys still empty after the higher-priority sources.
 	komodoLoadJSONConfig(komodoRoleConfigPath(komodoRole), komodoAllowed)
+	komodoLoadJSONConfig(komodoConfigPath(), komodoAllowed)
+	komodoLoadDotEnv()
 }
 
 // KomodoLoadEnvFile retains the legacy loader for callers that have not selected a role.

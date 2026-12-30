@@ -254,16 +254,16 @@ There are no new CLI flags. Existing `-h`, `-v`, `--setup`, `--sub`, and `--tcp`
 
 ### Configuration loading order
 
-The current loader fills empty values in this order.
+For each key, the first non-empty value wins. The client and server check these sources in order.
 
 1. Process environment.
-2. `.env` beside the executable, falling back to the current directory if absent.
+2. `server.json` or `client.json`, written by the respective wizard.
 3. Legacy `config.json`, filtered by role.
-4. `server.json` or `client.json`, written by the respective wizard.
+4. `.env` beside the executable, falling back to the current directory if absent.
 
 The JSON files live in `%APPDATA%\komodo\` on Windows (falling back to `%USERPROFILE%\komodo\`) and `$HOME/komodo/` elsewhere (falling back to `./komodo/`).
 
-**Known issue:** an old destination or token in `.env` or `config.json` can override a new wizard setting on restart. Check for duplicate keys before reconfiguring. The wizard leaves the legacy file intact.
+For example, a server address saved in `client.json` wins over one in `.env`. A token missing from that profile can still come from `config.json` or `.env`. Loading configuration leaves the files unchanged.
 
 The `.env` parser accepts simple `KEY=VALUE` lines and comments beginning with `#`. It trims surrounding whitespace but does not evaluate shell expressions, expand variables, or remove quotes. Generate a token in the shell first, then paste the resulting value:
 
@@ -336,7 +336,7 @@ JSON contains `id`, `type`, `public_url`, optional `public_tcp_port`, and `creat
 ## Deployment notes and limits
 
 - A raw TCP service that closes its write side before reading a reply can lose that reply.
-- The client probes each local port before registration. A service that handles connections one at a time may block on the probe.
+- Before registration, the client opens one extra TCP connection per requested local port and immediately closes it without sending data. This can appear as an empty connection in application logs.
 - The server keeps its tunnel registry in memory. Restarting it drops active tunnels; running several replicas does not share or replicate state.
 - The client retries an interrupted tunnel. A random HTTP subdomain or allocated TCP port can change after reconnection, while a fixed subdomain must be available again.
 - Per-IP limits apply to Komodo Tunnel client control connections, not directly to public visitors. Clients behind the same proxy or NAT share an observed IP bucket.

@@ -189,9 +189,9 @@ When opening several HTTP ports in one command, the fixed subdomain applies only
 Each binary fills only variables that are still empty. The effective precedence, highest first, is:
 
 1. Variables already present in the process environment.
-2. A local `.env` file.
+2. The role JSON: `server.json` for the server or `client.json` for the client.
 3. Legacy `config.json`, filtered so only keys belonging to that role are loaded.
-4. The role JSON: `server.json` for the server or `client.json` for the client.
+4. A local `.env` file.
 
 Role paths are:
 

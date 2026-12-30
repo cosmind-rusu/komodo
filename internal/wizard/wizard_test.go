@@ -166,3 +166,52 @@ func TestKomodoLegacyConfigMigratesByRoleWithoutOverwrite(komodoT *testing.T) {
 		komodoT.Fatal("legacy config was modified during migration read")
 	}
 }
+
+func TestKomodoConfigPrecedencePerKey(komodoT *testing.T) {
+	for komodoRole, komodoLoad := range map[string]func(){
+		"client": KomodoLoadClientEnvFile,
+		"server": KomodoLoadServerEnvFile,
+	} {
+		komodoT.Run(komodoRole, func(komodoT *testing.T) {
+			komodoDir := komodoT.TempDir()
+			komodoT.Chdir(komodoDir)
+			komodoT.Setenv("APPDATA", komodoDir)
+			komodoT.Setenv("HOME", komodoDir)
+			komodoT.Setenv("KOMODO_AUTH_TOKEN", "process")
+			komodoT.Setenv("KOMODO_DOMAIN", "")
+			komodoT.Setenv("KOMODO_SERVER", "")
+			komodoT.Setenv("KOMODO_HANDSHAKE_TIMEOUT", "")
+			komodoT.Setenv("KOMODO_HTTP_PORT", "")
+			if komodoErr := os.Mkdir("komodo", 0700); komodoErr != nil {
+				komodoT.Fatal(komodoErr)
+			}
+			komodoFiles := map[string]string{
+				".env":                           "KOMODO_AUTH_TOKEN=dotenv\nKOMODO_DOMAIN=file.example\nKOMODO_SERVER=file.example:7000\nKOMODO_HANDSHAKE_TIMEOUT=3s\nKOMODO_HTTP_PORT=8081\n",
+				komodoConfigPath():               `{"KOMODO_AUTH_TOKEN":"legacy","KOMODO_SERVER":"old.example:7000","KOMODO_DOMAIN":"old.example","KOMODO_HANDSHAKE_TIMEOUT":"7s"}`,
+				komodoRoleConfigPath(komodoRole): `{"KOMODO_AUTH_TOKEN":"profile","KOMODO_SERVER":"new.example:7000","KOMODO_DOMAIN":"new.example","KOMODO_HANDSHAKE_TIMEOUT":""}`,
+			}
+			for komodoPath, komodoData := range komodoFiles {
+				if komodoErr := os.WriteFile(komodoPath, []byte(komodoData), 0600); komodoErr != nil {
+					komodoT.Fatal(komodoErr)
+				}
+			}
+			komodoLoad()
+			komodoWant := map[string]string{"KOMODO_AUTH_TOKEN": "process", "KOMODO_HANDSHAKE_TIMEOUT": "7s", "KOMODO_HTTP_PORT": "8081"}
+			if komodoRole == "client" {
+				komodoWant["KOMODO_SERVER"] = "new.example:7000"
+			} else {
+				komodoWant["KOMODO_DOMAIN"] = "new.example"
+			}
+			for komodoKey, komodoValue := range komodoWant {
+				if komodoGot := os.Getenv(komodoKey); komodoGot != komodoValue {
+					komodoT.Errorf("%s = %q, want %q", komodoKey, komodoGot, komodoValue)
+				}
+			}
+			for komodoPath, komodoData := range komodoFiles {
+				if komodoGot, komodoErr := os.ReadFile(komodoPath); komodoErr != nil || string(komodoGot) != komodoData {
+					komodoT.Errorf("configuration changed: %s", komodoPath)
+				}
+			}
+		})
+	}
+}

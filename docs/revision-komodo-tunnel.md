@@ -23,19 +23,13 @@ En [limits.go](../cmd/komodo-server/limits.go), `limitedConn` envuelve la conexi
 
 **Corrección prioritaria.** Delegar el cierre de escritura al socket TCP y mantener ocupado el cupo hasta el cierre completo. Probar ambos sentidos con el limitador y yamux activos. Verificar que un segundo visitante recupera el cupo al terminar el primero.
 
-### 2. El asistente puede guardar una configuración que se ignora al reiniciar
+### 2. Prioridad de configuración corregida en KOM-5
 
-En un perfil vacío, guardar un destino válido en `komodo/client.json`, otro inválido en `komodo/config.json` y un tercero con puerto cero en el `.env` situado junto al ejecutable. Dejar `KOMODO_SERVER` fuera del entorno del proceso. Con una aplicación local activa, el cliente rechazó el puerto cero. Al quitar el archivo de entorno rechazó el destino antiguo. Solo al retirar ambos conectó al destino del asistente.
+El cliente y el servidor usan el primer valor no vacío de cada clave. El orden es entorno del proceso, perfil del rol, `config.json` y `.env`. La [prueba de regresión](../internal/wizard/wizard_test.go) cubre perfiles parciales, conflictos y conservación de los archivos.
 
-[komodoLoadRoleEnv](../internal/wizard/wizard.go) carga el entorno, el archivo local y el perfil heredado antes que el perfil del rol. El [README](../README.md#configuration-loading-order) describe el comportamiento actual. Afecta también al servidor. Puede mezclar destino y token de archivos distintos.
+### 3. Cierre de la sonda corregido en KOM-6
 
-**Corrección prioritaria.** Aplicar por clave el orden propuesto de mayor a menor prioridad. Primero el entorno del proceso, después el JSON del rol, luego el JSON heredado y al final `.env`. Cubrir ambos roles, valores parciales y conflictos. Mostrar el origen de cada ajuste en un diagnóstico que oculte los secretos.
-
-### 3. La comprobación de puertos deja una conexión abierta
-
-En [el cliente](../cmd/komodo/main.go), el primer `net.DialTimeout` descarta la conexión válida sin cerrarla. El servicio de prueba aceptó esa conexión antes del primer visitante y seguía esperando datos tras 400 ms. Un servicio que atiende una sola conexión a la vez puede quedar bloqueado.
-
-**Corrección.** Cerrar cada sonda inmediatamente y verificar que el servicio recibe EOF antes de atender tráfico. Documentar que la comprobación genera una conexión extra.
+El cliente abre una conexión TCP adicional por puerto y la cierra sin enviar datos antes de registrar el túnel. La [prueba de regresión](../cmd/komodo/probe_test.go) comprueba que un servicio secuencial recibe EOF y puede atender al visitante.
 
 ## Experiencia y estructura
 

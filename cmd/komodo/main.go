@@ -27,6 +27,14 @@ var (
 
 const komodoDefaultServer = "localhost:7000"
 
+func komodoProbeLocalPort(komodoPort string) error {
+	komodoProbe, komodoErr := net.DialTimeout("tcp", "localhost:"+komodoPort, 2*time.Second)
+	if komodoErr != nil {
+		return komodoErr
+	}
+	return komodoProbe.Close()
+}
+
 func main() {
 	// Flags
 	komodoShowHelp := flag.Bool("h", false, "Mostrar ayuda")
@@ -80,7 +88,7 @@ func main() {
 
 	// Validar que las apps locales estén corriendo antes de conectar al servidor
 	for _, komodoP := range komodoPorts {
-		if _, komodoErr := net.DialTimeout("tcp", "localhost:"+komodoP, 2*time.Second); komodoErr != nil {
+		if komodoErr := komodoProbeLocalPort(komodoP); komodoErr != nil {
 			fmt.Fprintf(os.Stderr, "\n  No encuentro nada en el puerto %s de tu ordenador.\n", komodoP)
 			fmt.Fprintf(os.Stderr, "  ¿Has arrancado tu programa?\n\n")
 			os.Exit(1)

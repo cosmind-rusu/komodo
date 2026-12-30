@@ -14,7 +14,7 @@ The `komodo` client connects local ports on its own machine to `komodo-server`. 
 ./komodo -v                  # Show the compiled version string
 ```
 
-Before connecting to the server, the client checks every requested local port with a two-second TCP dial. Start the local applications first.
+Start the local applications first. Before connecting to the server, the client opens one extra TCP connection to each requested port with a two-second timeout. It closes the probe immediately without sending data so a sequential service can accept the next connection. The probe may appear in logs as a connection with no request.
 
 In an interactive terminal, running without arguments starts the wizard when `KOMODO_SERVER` is unset, then asks for a port when needed. Non-interactive use requires ports as arguments; the server address can come from the default, saved files, or the environment.
 
