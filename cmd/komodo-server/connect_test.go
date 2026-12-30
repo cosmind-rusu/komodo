@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/cosmind-rusu/komodo/internal/tunnel"
+	"github.com/cosmind-rusu/komodo/web"
 	"github.com/hashicorp/yamux"
 )
 
@@ -149,12 +150,12 @@ func (komodoW *failingHijackWriter) Hijack() (net.Conn, *bufio.ReadWriter, error
 
 func TestKomodoDashboardUsesSafeDOMRendering(komodoT *testing.T) {
 	for _, komodoForbidden := range []string{"innerHTML", "insertAdjacentHTML", "document.write", "html+="} {
-		if strings.Contains(komodoDashboardHTML, komodoForbidden) {
+		if strings.Contains(web.KomodoDashboardHTML, komodoForbidden) {
 			komodoT.Fatalf("dashboard contains dynamic HTML sink %q", komodoForbidden)
 		}
 	}
 	for _, komodoRequired := range []string{"document.createElement", "textContent", "replaceChildren", "komodoParsed.protocol==='http:'", "komodoParsed.protocol==='https:'", "komodoParsed.protocol==='tcp:'"} {
-		if !strings.Contains(komodoDashboardHTML, komodoRequired) {
+		if !strings.Contains(web.KomodoDashboardHTML, komodoRequired) {
 			komodoT.Fatalf("dashboard lacks safe rendering construct %q", komodoRequired)
 		}
 	}

@@ -81,7 +81,7 @@ func TestKomodoRedirectToHTTPSRejectsOpenRedirectHosts(komodoT *testing.T) {
 func TestKomodoDashboardRequiresAuthentication(komodoT *testing.T) {
 	komodoProxy := komodoNewHTTPProxy("example.com", tunnel.KomodoNewRegistry())
 	komodoProxy.authToken = "secret"
-	for _, komodoPath := range []string{"/", "/_komodo/tunnels"} {
+	for _, komodoPath := range []string{"/", "/_komodo", "/_komodo/tunnels", "/logo.svg", "/dashboard.css", "/fonts/rubik-latin-wght-normal.woff2"} {
 		komodoReq := httptest.NewRequest(http.MethodGet, "http://example.com"+komodoPath, nil)
 		komodoReq.Host = "example.com"
 		komodoRec := httptest.NewRecorder()

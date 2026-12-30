@@ -318,7 +318,9 @@ A non-loopback HTTP listener also requires HTTPS or `KOMODO_INSECURE_MODE=protec
 
 ## Dashboard
 
-The base domain serves an authenticated dashboard at `/` and `/_komodo`, and JSON at `/_komodo/tunnels`. Other base-domain paths return 404. The dashboard refreshes every five seconds.
+The base domain serves an authenticated dashboard at `/` and `/_komodo`, and JSON at `/_komodo/tunnels`. Dashboard styles, illustrations and fonts are served under the same authentication policy. Unknown base-domain paths return 404. The dashboard refreshes every five seconds. Filter by HTTP or TCP, search for a tunnel ID, domain or port, and copy a public endpoint. A failed refresh clears the list and triggers an automatic retry. Use **Actualizar** to retry immediately.
+
+To preview the interface, open [web/dashboard-preview.html](web/dashboard-preview.html) directly from disk. The local selector shows sample tunnels, loading, empty and error states. The server embeds this same file and the required assets at build time. Rebuild `komodo-server` after changing the dashboard. The served page always uses the live API.
 
 For a browser, use HTTP Basic with username `komodo` and `KOMODO_AUTH_TOKEN` as the password. For JSON, use Bearer authentication:
 

@@ -1,155 +1,246 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Komodo Tunnel · Panel</title>
-<style>
-  :root{
-    --bg-deep:#061f19;
-    --bg-surface:#082f25;
-    --bg-card:#103f33;
-    --border:#286e56;
-    --text-primary:#fff8f1;
-    --text-secondary:#c3ead5;
-    --text-muted:#addac5;
-    --text-faint:#629e87;
-    --accent:#69f6ae;
-    --accent-hover:#c3ead5;
-    --accent-danger:#e53e3e;
-    --success:#69f6ae;
-    --shadow:rgba(97,104,117,0.05) 0px 1px 1px, rgba(97,104,117,0.05) 0px 2px 2px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    background:var(--bg-deep);
-    color:var(--text-primary);
-    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-    font-size:16px;
-    line-height:1.63;
-    min-height:100vh;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:1152px;margin:0 auto;padding:64px 24px}
-  /* Header */
-  .header{display:flex;align-items:baseline;gap:16px;margin-bottom:56px}
-  .logo{
-    font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    font-size:28px;font-weight:700;line-height:1.19;letter-spacing:-0.02em;
-    color:var(--text-primary);
-  }
-  .sub{
-    font-size:13px;font-weight:600;line-height:1.69;
-    text-transform:uppercase;letter-spacing:1.3px;
-    color:var(--text-muted);
-  }
-  /* Section label */
-  .section-label{
-    display:flex;align-items:center;justify-content:space-between;
-    margin-bottom:16px;
-  }
-  .section-label span{
-    font-size:13px;font-weight:600;line-height:1.69;
-    text-transform:uppercase;letter-spacing:1.3px;
-    color:var(--text-muted);
-  }
-  .count{font-size:13px;color:var(--text-faint);font-weight:500}
-  /* Cards */
-  .card-grid{display:flex;flex-direction:column;gap:12px}
-  .card{
-    background:var(--bg-card);
-    border:1px solid var(--border);
-    border-radius:8px;
-    box-shadow:var(--shadow);
-    padding:20px 24px;
-    display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
-    transition:border-color .2s ease;
-  }
-  .card:hover{border-color:rgba(97,104,117,0.25)}
-  .card-main{flex:1;min-width:0}
-  .card-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;flex-shrink:0}
-  .badge{
-    font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;
-    padding:2px 7px;border-radius:5px;
-    background:rgba(16,96,255,0.12);color:var(--accent-hover);
-    border:1px solid rgba(16,96,255,0.25);
-  }
-  .badge.tcp{background:rgba(123,66,188,0.12);color:#b388ff;border-color:rgba(123,66,188,0.25)}
-  .idcode{font-size:12px;color:var(--text-muted);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
-  .ago{font-size:12px;color:var(--text-faint)}
-  .url{
-    font-size:15px;color:var(--accent);text-decoration:none;
-    word-break:break-all;font-weight:500;
-  }
-  .url:hover{color:var(--accent-hover);text-decoration:underline}
-  .side{text-align:right;font-size:13px;color:var(--text-muted);flex-shrink:0;line-height:1.6}
-  .side strong{color:var(--text-secondary);font-weight:600}
-  /* Empty / error */
-  .empty{color:var(--text-faint);font-size:15px;padding:24px 0}
-  .error{color:var(--accent-danger);font-size:15px;padding:24px 0}
-  /* Footer */
-  .footer{margin-top:56px;display:flex;align-items:center;gap:16px;font-size:13px;color:var(--text-faint)}
-  .footer a{color:var(--text-muted);text-decoration:none;font-weight:500}
-  .footer a:hover{color:var(--text-secondary);text-decoration:underline}
-  /* Responsive */
-  @media (max-width:600px){
-    .wrap{padding:40px 16px}
-    .header{margin-bottom:36px}
-    .logo{font-size:22px}
-    .card{padding:16px;gap:16px;flex-direction:column}
-    .side{text-align:left}
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Túneles activos · Komodo Tunnel</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-<div class="wrap">
-  <div class="header">
-    <span class="logo">Komodo Tunnel</span>
-    <span class="sub">dashboard</span>
-  </div>
-  <div class="section-label">
-    <span>Túneles activos</span>
-    <span class="count">2 activos</span>
-  </div>
-  <div class="card-grid">
-    <div class="card">
-      <div class="card-main">
-        <div class="card-meta">
-          <span class="dot"></span>
-          <span class="badge">HTTP</span>
-          <span class="idcode">a3f1c9d2</span>
-          <span class="ago">hace 2m</span>
-        </div>
-        <a href="https://a3f1c9d2.tudominio.com" target="_blank" rel="noopener" class="url">https://a3f1c9d2.tudominio.com</a>
-      </div>
-      <div class="side">
-        <div>local <strong>:3000</strong></div>
-        <div>192.168.1.45</div>
-      </div>
+  <header>
+    <div class="wrap">
+      <div class="brand"><img src="logo.svg" width="38" height="38" alt="">Komodo Tunnel</div>
+      <span id="host"></span>
+      <label id="preview" hidden>Vista previa
+        <select id="scenario">
+          <option value="ready">Con túneles</option>
+          <option value="loading">Cargando</option>
+          <option value="empty">Vacío</option>
+          <option value="error">Sin conexión</option>
+        </select>
+      </label>
+      <a id="api" href="/_komodo/tunnels" target="_blank" rel="noopener">API JSON ↗</a>
     </div>
-    <div class="card">
-      <div class="card-main">
-        <div class="card-meta">
-          <span class="dot"></span>
-          <span class="badge tcp">TCP</span>
-          <span class="idcode">testtcp01</span>
-          <span class="ago">hace 15s</span>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <h1>Túneles activos</h1>
+        <div class="status">
+          <span id="sync" role="status">Conectando…</span>
+          <button id="refresh" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg>
+            Actualizar
+          </button>
         </div>
-        <a href="#" class="url">tcp://tudominio.com:25001</a>
       </div>
-      <div class="side">
-        <div>local <strong>:22</strong></div>
-        <div>192.168.1.45</div>
-        <div>tcp <strong>:25001</strong></div>
-      </div>
+      <img src="descanso.svg" alt="" width="226">
     </div>
-  </div>
-  <div class="footer">
-    <span>Actualiza cada 5 s</span>
-    <span>·</span>
-    <a href="/_komodo/tunnels">JSON API</a>
-  </div>
-</div>
+    <div class="tools">
+      <div role="group" aria-label="Filtrar por protocolo">
+        <button data-filter="all" aria-pressed="true">Todos <span>–</span></button>
+        <button data-filter="http" aria-pressed="false">HTTP <span>–</span></button>
+        <button data-filter="tcp" aria-pressed="false">TCP <span>–</span></button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="query" type="search" aria-label="Buscar túneles" placeholder="Buscar ID, dominio o puerto">
+      </label>
+    </div>
+    <div class="panel">
+      <section id="message" aria-live="polite">
+        <h2 id="title">Cargando túneles…</h2>
+        <p id="detail"></p>
+        <button id="reset" hidden>Quitar filtros</button>
+      </section>
+      <table hidden>
+        <thead><tr><th>Túnel</th><th>Protocolo</th><th>Dirección pública</th><th>Tiempo activo</th><th aria-label="Acciones"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="note">Actualización automática cada 5 segundos</p>
+    <div id="feedback" role="status"></div>
+  </main>
+  <script>
+    const komodoById = komodoId => document.getElementById(komodoId);
+    const komodoPreview = location.protocol === 'file:';
+    const komodoFilters = document.querySelectorAll('[data-filter]');
+    const komodoQuery = komodoById('query');
+    const komodoRefresh = komodoById('refresh');
+    const komodoScenario = komodoById('scenario');
+    const komodoBody = document.querySelector('tbody');
+    const komodoSync = komodoById('sync');
+    let komodoSnapshot = [];
+    let komodoFilter = 'all';
+    let komodoState = 'loading';
+    let komodoTimer;
+    let komodoFeedbackTimer;
+
+    function komodoExample() {
+      return [
+        ['tienda', 'https://tienda.tuneles.example.com', 130],
+        ['postgres', 'tcp://tuneles.example.com:20003', 890],
+        ['api-demo', 'https://api-demo.tuneles.example.com', 4230],
+        ['webhooks', 'https://webhooks.tuneles.example.com', 8210],
+        ['ssh', 'tcp://tuneles.example.com:20001', 19700]
+      ].map(([komodoId, komodoUrl, komodoAge]) => ({
+        id: komodoId, public_url: komodoUrl,
+        type: komodoUrl.startsWith('tcp:') ? 'tcp' : 'http',
+        created_at: new Date(Date.now() - komodoAge * 1000).toISOString()
+      }));
+    }
+
+    function komodoAge(komodoDate) {
+      const komodoSeconds = Math.max(0, Math.floor((Date.now() - Date.parse(komodoDate)) / 1000));
+      if (komodoSeconds < 60) return komodoSeconds + ' s';
+      const komodoMinutes = Math.floor(komodoSeconds / 60);
+      if (komodoMinutes < 60) return komodoMinutes + ' min';
+      return Math.floor(komodoMinutes / 60) + ' h ' + komodoMinutes % 60 + ' min';
+    }
+
+    async function komodoCopy(komodoCell) {
+      const komodoFeedback = komodoById('feedback');
+      try {
+        await navigator.clipboard.writeText(komodoCell.textContent);
+        komodoFeedback.textContent = 'Dirección copiada';
+      } catch {
+        const komodoRange = document.createRange();
+        komodoRange.selectNodeContents(komodoCell);
+        getSelection().removeAllRanges();
+        getSelection().addRange(komodoRange);
+        komodoFeedback.textContent = 'Dirección seleccionada. Usa la opción Copiar.';
+      }
+      clearTimeout(komodoFeedbackTimer);
+      komodoFeedbackTimer = setTimeout(() => komodoFeedback.textContent = '', 2400);
+    }
+
+    function komodoRow(komodoTunnel) {
+      const komodoTr = document.createElement('tr');
+      komodoTr.insertCell().textContent = komodoTunnel.id;
+      const komodoBadge = document.createElement('span');
+      komodoBadge.className = komodoTunnel.type === 'tcp' ? 'tcp' : 'http';
+      komodoBadge.textContent = komodoTunnel.type.toUpperCase();
+      komodoTr.insertCell().append(komodoBadge);
+      const komodoAddress = komodoTr.insertCell();
+      const komodoParsed = new URL(komodoTunnel.public_url);
+      if (komodoParsed.protocol==='http:' || komodoParsed.protocol==='https:') {
+        const komodoLink = document.createElement('a');
+        komodoLink.href = komodoParsed.href;
+        komodoLink.target = '_blank';
+        komodoLink.rel = 'noopener noreferrer';
+        komodoLink.textContent = komodoTunnel.public_url;
+        komodoAddress.append(komodoLink);
+      } else if (komodoParsed.protocol==='tcp:') {
+        komodoAddress.textContent = komodoTunnel.public_url;
+      } else {
+        throw new Error('Invalid protocol');
+      }
+      const komodoTime = document.createElement('time');
+      komodoTime.dateTime = komodoTunnel.created_at;
+      komodoTime.title = new Date(komodoTime.dateTime).toLocaleString('es');
+      komodoTr.insertCell().append(komodoTime);
+      const komodoButton = document.createElement('button');
+      komodoButton.textContent = 'Copiar';
+      komodoButton.setAttribute('aria-label', 'Copiar dirección de ' + komodoTunnel.id);
+      komodoButton.onclick = () => komodoCopy(komodoAddress);
+      komodoTr.insertCell().append(komodoButton);
+      return komodoTr;
+    }
+
+    function komodoRender(komodoRebuild = true) {
+      const komodoSearch = komodoQuery.value.trim().toLowerCase();
+      const komodoReady = komodoState === 'ready';
+      for (const komodoButton of komodoFilters) {
+        const komodoKey = komodoButton.dataset.filter;
+        komodoButton.setAttribute('aria-pressed', komodoFilter === komodoKey);
+        komodoButton.querySelector('span').textContent = komodoReady
+          ? komodoSnapshot.filter(komodoItem => komodoKey === 'all' || komodoKey === komodoItem.type).length
+          : '–';
+      }
+      const komodoRows = komodoSnapshot.filter(komodoItem =>
+        (komodoFilter === 'all' || komodoItem.type === komodoFilter) &&
+        (komodoItem.id + ' ' + komodoItem.public_url).toLowerCase().includes(komodoSearch));
+      if (komodoRebuild) komodoBody.replaceChildren(...komodoRows.map(komodoRow));
+      for (const komodoTime of komodoBody.querySelectorAll('time')) {
+        komodoTime.textContent = komodoAge(komodoTime.dateTime);
+      }
+      const komodoVisible = komodoRows.length > 0;
+      document.querySelector('table').hidden = !komodoVisible;
+      komodoById('message').hidden = komodoVisible;
+      komodoById('reset').hidden = !komodoSnapshot.length;
+      if (komodoVisible) return;
+      const [komodoTitle, komodoDetail] = {
+        loading: ['Cargando túneles…', 'Consultando el servidor.'],
+        error: ['No se pudo actualizar el panel', 'Comprueba la conexión y tus credenciales. Pulsa Actualizar para reintentar.'],
+        ready: komodoSnapshot.length
+          ? ['Sin coincidencias', 'Prueba con otro ID, dominio o puerto.']
+          : ['No hay túneles activos', 'Abre un túnel desde el cliente con komodo 3000.']
+      }[komodoState];
+      komodoById('title').textContent = komodoTitle;
+      komodoById('detail').textContent = komodoDetail;
+    }
+
+    async function komodoUpdate() {
+      clearTimeout(komodoTimer);
+      komodoRefresh.disabled = true;
+      const komodoController = new AbortController();
+      const komodoTimeout = setTimeout(() => komodoController.abort(), 10000);
+      try {
+        let komodoNext;
+        if (komodoPreview) {
+          if (komodoScenario.value === 'error') throw new Error('Preview');
+          komodoNext = komodoScenario.value === 'ready' ? komodoExample() : [];
+        } else {
+          const komodoResponse = await fetch('/_komodo/tunnels', {
+            cache: 'no-store', signal: komodoController.signal, credentials: 'same-origin'
+          });
+          if (!komodoResponse.ok) throw new Error('Dashboard unavailable');
+          komodoNext = await komodoResponse.json();
+        }
+        komodoNext.sort((komodoA, komodoB) => komodoB.created_at.localeCompare(komodoA.created_at)
+          || komodoA.id.localeCompare(komodoB.id));
+        const komodoChanged = JSON.stringify(komodoNext) !== JSON.stringify(komodoSnapshot);
+        komodoSnapshot = komodoNext;
+        komodoState = komodoPreview && komodoScenario.value === 'loading' ? 'loading' : 'ready';
+        komodoRender(komodoChanged);
+        komodoSync.textContent = komodoState === 'loading' ? 'Conectando…' :
+          'Actualizado a las ' + new Date().toLocaleTimeString('es');
+      } catch {
+        komodoState = 'error';
+        komodoSnapshot = [];
+        komodoSync.textContent = 'Sin conexión';
+        komodoRender();
+      } finally {
+        clearTimeout(komodoTimeout);
+        komodoSync.dataset.state = komodoState;
+        komodoRefresh.disabled = false;
+        if (!komodoPreview) komodoTimer = setTimeout(komodoUpdate, 5000);
+      }
+    }
+
+    komodoById('host').textContent = komodoPreview ? 'tuneles.example.com' : location.host;
+    if (komodoPreview) {
+      komodoById('preview').hidden = false;
+      komodoById('api').hidden = true;
+      komodoById('note').textContent = 'Vista previa local con datos de ejemplo';
+      komodoScenario.onchange = komodoUpdate;
+    }
+    for (const komodoButton of komodoFilters) {
+      komodoButton.onclick = () => {
+        komodoFilter = komodoButton.dataset.filter;
+        komodoRender();
+      };
+    }
+    komodoQuery.oninput = () => komodoRender();
+    komodoById('reset').onclick = () => {
+      komodoQuery.value = '';
+      komodoFilter = 'all';
+      komodoRender();
+      komodoQuery.focus();
+    };
+    komodoRefresh.onclick = komodoUpdate;
+    komodoUpdate();
+  </script>
 </body>
 </html>

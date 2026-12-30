@@ -41,7 +41,7 @@ En [el cliente](../cmd/komodo/main.go), el primer `net.DialTimeout` descarta la 
 
 - **Primera ejecución.** El asistente del servidor no configura el rango TCP. La ayuda del cliente ofrece `--tcp`, pero el servidor lo desactiva sin rango y escucha por defecto en loopback. Incorporar una opción explícita para TCP que muestre interfaz, puertos y alcance. Mantenerlo desactivado por defecto.
 - **Estado real.** El cliente imprime «Tunnels ready!» incluso si todos los puertos fallaron. Al reconectar compara la URL con la inicial y puede omitir el cambio de B a A tras una secuencia A → B → A. Contar éxitos antes del resumen y recordar la última URL comunicada.
-- **Panel.** [main.go](../cmd/komodo-server/main.go) reúne CLI, límites, negociación, proxy y una página HTML completa. [La vista previa](../web/dashboard-preview.html) es otra copia. Extraer el HTML a un recurso con `go:embed` y usar el mismo fichero con datos de ejemplo para la vista previa. Separar negociación y proxy en archivos del mismo paquete antes de plantear nuevos servicios.
+- **Panel.** KOM-12 unifica la [vista previa](../web/dashboard-preview.html) y el panel servido por [dashboard.go](../cmd/komodo-server/dashboard.go). El binario incluye los recursos mediante `go:embed`. Los datos de ejemplo solo se usan al abrir el archivo localmente.
 
 ## Identidad y comandos
 

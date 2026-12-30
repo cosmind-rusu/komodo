@@ -104,13 +104,15 @@ Manual HTTPS certificates disable ACME and require a separate control certificat
 
 ## Dashboard and metadata
 
-The base domain serves `/` and `/_komodo` as HTML, and `/_komodo/tunnels` as JSON. Other base-domain paths return 404. Only GET and HEAD are accepted; other methods, including OPTIONS, receive 405 with `Allow: GET, HEAD`.
+The base domain serves `/` and `/_komodo` as HTML, and `/_komodo/tunnels` as JSON. Dashboard styles, illustrations and fonts are served under the same authentication policy. Unknown base-domain paths return 404. Only GET and HEAD are accepted; other methods, including OPTIONS, receive 405 with `Allow: GET, HEAD`.
 
 The dashboard uses the same `KOMODO_AUTH_TOKEN` as registration. Browsers can use Basic authentication with username `komodo` and the token as password. JSON accepts Bearer authentication and also Basic. Unauthorized requests receive 401 and a Basic challenge. Tokenless access is limited to the explicitly validated loopback development policy and requests whose remote address is also loopback.
 
 The server emits no `Access-Control-Allow-Origin` header. Responses include `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`. JSON contains `id`, `type`, `public_url`, optional `public_tcp_port`, and `created_at`. Client IPs and local ports are not exposed in HTML or JSON.
 
-Dynamic dashboard rendering uses DOM nodes and `textContent`, not dynamic HTML markup. Links are created only for absolute `http:`, `https:`, or `tcp:` URLs; other values remain plain text. This behavior had static and integration checks, not a manual browser test.
+Dynamic dashboard rendering uses DOM nodes and `textContent`, not dynamic HTML markup. HTTP and HTTPS endpoints are links. TCP endpoints are selectable text. Both have copy buttons.
+
+The Go package in `web/dashboard.go` embeds the HTML and a limited set of assets using `go:embed`. The handler in `cmd/komodo-server/dashboard.go` checks the method and credentials before serving HTML, JSON or assets. Opening `web/dashboard-preview.html` via `file:` enables sample scenarios. The HTTP version always polls the same-origin API, waits five seconds between requests and aborts a pending request after ten seconds.
 
 ## Reconnection and lifecycle
 

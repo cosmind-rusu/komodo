@@ -146,7 +146,7 @@ A handshake that stalls should fail within `KOMODO_HANDSHAKE_TIMEOUT`, default 1
 - The server sends no CORS allow-origin header. A cross-origin browser client that depended on the old wildcard policy must be changed.
 - JSON now contains `id`, `type`, `public_url`, optional `public_tcp_port`, and `created_at`. `client_ip` and local `port` were removed deliberately.
 - Tokenless access works only under the explicit all-loopback development policy and when the request's remote address is also loopback.
-- `/` and `/_komodo` serve HTML; `/_komodo/tunnels` serves JSON. Other base-domain paths return 404.
+- `/` and `/_komodo` serve HTML; `/_komodo/tunnels` serves JSON. Dashboard styles, illustrations and fonts are served under the same authentication policy. Unknown base-domain paths return 404.
 
 Do not send dashboard Basic credentials over public plaintext HTTP. Non-loopback HTTP without HTTPS is rejected unless `KOMODO_INSECURE_MODE=protected` is explicitly configured.
 
