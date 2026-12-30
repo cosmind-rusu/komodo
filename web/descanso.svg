@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 165">
+ <title>Komodo descansando en una hoja</title>
+ <g stroke="#082f25" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#009963" d="M25 129Q8 91 56 93Q34 61 48 38Q86 46 99 97L106 77Q147 86 166 130ZM318 126Q338 62 384 43Q398 77 363 103Q411 73 453 98Q438 120 395 132Z"/>
+  <path fill="#157250" d="M39 130Q238 90 445 129Q371 163 156 155Q64 149 39 130Z"/>
+  <path fill="#69f6ae" d="M139 87C167-3 282-1 312 77Q327 118 355 86C373 109 326 130 295 117L146 129Z"/>
+  <path fill="#009963" stroke="none" d="M200 37q12-8 22-6l-12 22zm33-8q11-2 23 5l-16 16zm34 11q12 4 18 15l-17 1z"/>
+  <path fill="#69f6ae" d="M230 85Q271 59 297 93C321 146 228 143 252 118Q264 107 278 115Q280 102 241 115Z"/>
+  <path fill="#69f6ae" d="M207 120Q185 134 107 126C72 120 83 90 112 89Q126 46 174 51Q217 55 221 94"/>
+  <path fill="none" d="M146 88q10 15 24 1m-71 15 3-2m-13 9q20 13 38 0"/>
+  <path fill="#69f6ae" d="M224 95Q198 93 184 121Q171 137 190 135Q193 143 206 136Q216 143 222 132L245 117"/>
+  <path d="M69 68h14L70 80h14m-1-42h24L85 57h24m-3-47h30l-26 22h28" fill="none"/>
+ </g>
+</svg>

@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Propón una idea o mejora para smuf
+about: Propón una idea o mejora para Komodo Tunnel
 title: ''
 labels: enhancement
 assignees: ''

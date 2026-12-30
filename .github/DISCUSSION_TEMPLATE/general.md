@@ -1,5 +1,5 @@
 <!--
-  Welcome to smuf Discussions!
+  Welcome to Komodo Tunnel Discussions!
 
   This template is shown when creating a new discussion in the "General" category.
   Use this space for anything tunnel-related that doesn't fit elsewhere.

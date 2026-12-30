@@ -5,7 +5,7 @@
 ## ❓ Ask your question
 
 **Before posting:**
-- [ ] I've checked the [README](https://github.com/cosmind-rusu/smuf#readme) and existing docs
+- [ ] I've checked the [README](../../README.md) and existing docs
 - [ ] I've searched if someone already asked this
 - [ ] I'm running the latest version
 
@@ -14,7 +14,7 @@
 <!-- What are you trying to do? What have you tried? What error or unexpected behavior are you seeing? Include logs, config, or commands. -->
 
 **Environment (please complete):**
-- smuf version: <!-- e.g. v0.3.0, or `dev` if building from source -->
+- Komodo Tunnel version: <!-- e.g. v0.3.0, or `dev` if building from source -->
 - Server OS: <!-- e.g. Ubuntu 24.04, Debian 12 -->
 - Client OS: <!-- e.g. macOS 15, Windows 11, Linux -->
-- Deployment: <!-- Self-hosted VPS / Docker / smuf.cloud -->
+- Deployment: <!-- Self-hosted VPS / Docker -->

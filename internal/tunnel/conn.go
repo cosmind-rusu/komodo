@@ -5,6 +5,9 @@ import (
 	"net"
 )
 
+// KomodoControlALPN identifies the TLS control protocol used by both peers.
+const KomodoControlALPN = "komodo/1"
+
 // BufConn wraps a net.Conn con un io.Reader ya existente para que
 // los bytes bufferizados durante el handshake no se pierdan al pasar
 // la conexión a yamux.
@@ -13,10 +16,10 @@ type BufConn struct {
 	r io.Reader
 }
 
-func NewBufConn(conn net.Conn, r io.Reader) *BufConn {
-	return &BufConn{Conn: conn, r: r}
+func KomodoNewBufConn(komodoConn net.Conn, komodoR io.Reader) *BufConn {
+	return &BufConn{Conn: komodoConn, r: komodoR}
 }
 
-func (c *BufConn) Read(b []byte) (int, error) {
-	return c.r.Read(b)
+func (komodoC *BufConn) Read(komodoB []byte) (int, error) {
+	return komodoC.r.Read(komodoB)
 }

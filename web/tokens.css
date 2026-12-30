@@ -1,69 +1,173 @@
-/* Hallmark · tokens · genre: modern-minimal · theme: Cobalt */
-:root {
-  /* Color — cool engineered paper, one electric-cobalt signal, one graphite dark band */
-  --color-paper:        oklch(98.5% 0.004 250);
-  --color-paper-2:      oklch(95.5% 0.007 252);
-  --color-ink:          oklch(24% 0.02 258);
-  --color-ink-2:        oklch(37% 0.018 257);
-  --color-muted:        oklch(52% 0.014 257);
-  --color-rule:         oklch(88% 0.008 255);
-  --color-rule-2:       oklch(79% 0.012 255);
-  --color-accent:       oklch(58% 0.20 256);
-  --color-accent-hover: oklch(52% 0.21 256);
-  --color-accent-ink:   oklch(99% 0.01 256);
-  --color-focus:        oklch(58% 0.20 256);
-
-  --color-graphite:      oklch(22% 0.016 260);
-  --color-graphite-2:    oklch(27% 0.016 260);
-  --color-graphite-rule: oklch(36% 0.018 260);
-  --color-on-graphite:       oklch(94% 0.006 260);
-  --color-on-graphite-muted: oklch(70% 0.012 260);
-
-  /* Type */
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body:    "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono:    "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
-
-  --text-xs:      0.75rem;
-  --text-sm:      0.875rem;
-  --text-base:    1rem;
-  --text-md:      1.125rem;
-  --text-lg:      1.375rem;
-  --text-xl:      1.75rem;
-  --text-2xl:     2.25rem;
-  --text-3xl:     2.75rem;
-  --text-display: clamp(2.75rem, 4.6vw + 1rem, 4.75rem);
-  --text-display-s: clamp(2.25rem, 3.4vw + 1rem, 3.4rem);
-
-  /* Space — 4pt scale */
-  --space-3xs: 0.25rem;
-  --space-2xs: 0.5rem;
-  --space-xs:  0.75rem;
-  --space-sm:  1rem;
-  --space-md:  1.5rem;
-  --space-lg:  2rem;
-  --space-xl:  3rem;
-  --space-2xl: 4.5rem;
-  --space-3xl: 7rem;
-  --space-4xl: 10rem;
-
-  /* Motion */
-  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --dur-long:  420ms;
-
-  /* Radii */
-  --radius-btn:  6px;
-  --radius-card: 10px;
-  --radius-pill: 999px;
-
-  --z-base: 1;
-  --z-raised: 10;
-  --z-dropdown: 100;
-  --z-sticky: 200;
-  --z-modal: 400;
-  --z-tooltip: 600;
+@font-face {
+  font-family: Rubik;
+  src: url(fonts/rubik-latin-wght-normal.woff2) format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
 }
+@font-face {
+  font-family: Bowlby;
+  src: url(fonts/bowlby-one-sc-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+}
+:root {
+  --night: #103f33;
+  --deep: #082f25;
+  --ink: #061f19;
+  --paper: #fff8f1;
+  --light: #c3ead5;
+  --green: #69f6ae;
+  --mono: Consolas, "Liberation Mono", monospace;
+  color: var(--deep);
+  background: var(--paper);
+  font: 16px/1.5 Rubik, Arial, sans-serif;
+}
+* { box-sizing: border-box }
+body,h1,h2,h3,p,pre { margin: 0 }
+a { color: inherit; text-decoration: none }
+button,input { color: inherit; font: inherit; background: none; border: 0 }
+button { cursor: pointer }
+:focus-visible { outline: 4px solid #009963; outline-offset: 4px }
+header,footer,nav,.brand,.actions,.bar,#search,form,.pitch { display: flex; align-items: center }
+header,footer { width: min(94%,1500px); margin: auto; gap: 26px; height: 88px }
+nav { gap: 30px }
+header { font-weight: 500; font-size: 15px }
+.brand { font: bold 24px Arial,sans-serif; letter-spacing: -1.2px; gap: 9px; margin-right: auto }
+.brand img { background: var(--night); border-radius: 12px; padding: 3px }
+nav a:hover,.github:hover,footer a:hover { text-decoration: underline 2px; text-underline-offset: 5px }
+#search { gap: 8px; padding: 4px }
+kbd { border: 1px solid #aaa; border-radius: 5px; font: 13px var(--mono); padding: 2px 6px }
+.btn,.outline,#switch {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 650; font-size: 16px; background: var(--green);
+  padding: 14px 23px; gap: 14px; border: 2px solid var(--deep); border-radius: 10px;
+  box-shadow: 4px 4px var(--deep);
+  transition: translate .15s, box-shadow .15s;
+}
+header .btn { padding: 9px 18px; font-size: 15px }
+.outline,#switch { background: var(--paper) }
+.btn:hover,.outline:hover,#switch:hover { translate: 3px 3px; box-shadow: 1px 1px var(--deep) }
+.hero { position: relative; max-width: 1540px; margin: auto; padding: 3vw 0 6vw }
+#poster { width: 88%; max-width: 1280px; container-type: inline-size; position: relative; margin: auto }
+h1,h2 { font: 400 1em/.94 Bowlby,Impact,sans-serif; text-transform: uppercase; letter-spacing: 0 }
+h1 { font-size: 19.5cqw; line-height: .94; text-align: center; user-select: text }
+h1 span { display: block }
+h1 span:first-child { padding-right: 10%; font-size: .95em }
+h1 span:last-child { transform: rotate(-3deg); position: relative; z-index: 1 }
+.mascot { width: 22%; position: absolute; right: 0; top: -3%; transform: rotate(7deg); transform-origin: 50% 85% }
+.star { width: 7%; position: absolute; left: 2%; top: 28%; transform: rotate(-14deg) }
+#switch { position: absolute; top: 5%; left: 2%; z-index: 3; text-transform: uppercase; font-size: 13px; font-weight: 500; flex-direction: column; padding: 12px 15px; gap: 7px; transform: rotate(-6deg) }
+#switch span { display: flex; border: 2px solid; border-radius: 30px }
+#switch i { font: bold 12px Rubik; padding: 5px 10px; border-radius: 24px }
+[aria-checked=false] i:first-child,[aria-checked=true] i:last-child { background: var(--deep); color: white }
+.pitch { justify-content: center; gap: 5%; margin: 3.5% auto 0; width: 91% }
+.pitch p { max-width: 490px; font-size: clamp(18px,1.48vw,23px); line-height: 1.35; text-wrap: pretty }
+.actions { gap: 18px; flex-shrink: 0 }
+.btn span { font-size: 24px; line-height: 1 }
+.technical #poster,.technical .pitch,.technical-title { display: none }
+.technical .hero { padding: 26px 0 }
+
+.technical .technical-title { display: block; font: bold 18px var(--mono); text-transform: none; padding: 0 16px }
+#demo,#how,#start { padding: clamp(72px,7vw,130px) max(6%,(100% - 1220px)/2) }
+#demo { display: grid; grid-template-columns: 41% 53%; gap: 6%; align-items: center; background: #082f25; color: white; border-block: 3px solid var(--deep) }
+#demo h2 { font-size: clamp(40px,4.1vw,65px) }
+#demo p { font-size: 19px; margin-top: 24px; max-width: 430px }
+.example { min-width: 0 }
+.terminal,.snippet { background: var(--ink); color: white; border-radius: 14px; overflow: hidden; text-align: left; border: 3px solid var(--deep) }
+.terminal { box-shadow: 7px 7px var(--deep) }
+.bar { padding: 0 20px; background: #19543f; gap: 10px; height: 50px }
+.bar button, [data-copy] { font-size: 14px; font-weight: 600 }
+.lights { width: 10px; height: 10px; background: #69f6ae; border-radius: 50%; box-shadow: 17px 0 #fff8f1,34px 0 #77e1b5; margin-right: 58px }
+[data-mode] { height: 100%; color: var(--light); border-bottom: 3px solid transparent }
+[aria-pressed=true] { border-color: var(--green); color: white }
+[data-copy] { margin-left: auto; color: var(--light) }
+.output,pre,code { font: 17px/1.65 var(--mono) }
+.output { padding: 26px 36px 30px; color: var(--light) }
+.output code { color: white }
+.output b,.route code { color: var(--green) }
+.output strong { color: #84f3cf; display: block; margin: 15px 0 4px }
+small { display: block; margin: 24px auto 0; color: var(--light); width: 90% }
+
+h2 { text-align: center; font-size: clamp(42px,5.5vw,86px) }
+#demo h2 { text-align: left }
+#how { background: var(--green) }
+.route code { color: var(--night); font-weight: bold }
+h3 { font-size: 25px; letter-spacing: -.04em; margin: 16px 0 }
+.route,.step { display: grid; gap: 5%; grid-template-columns: repeat(3,1fr) }
+.route { margin-top: 56px }
+article { border-top: 1px dashed #207454; padding-top: 22px }
+article p { color: var(--deep) }
+#start { background: var(--paper); color: var(--night); text-align: center }
+#start>p { font-size: 18px; max-width: 630px; margin: 20px auto 48px }
+.step { text-align: left; grid-template-columns: 40% 55%; padding: 32px 0; border-top: 1px solid #a8c7ae; align-items: center }
+.step h3 { margin-top: 0 }
+.snippet { display: grid; padding: 12px 20px 24px }
+pre { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0 }
+#start .btn { margin-top: 22px; background: #103f33; color: white }
+#start .btn:hover { background: var(--night) }
+dialog { width: min(92%,490px); color: white; background: var(--night); border: 1px solid var(--light); border-radius: 15px }
+dialog::backdrop { background: #082f25cc }
+dialog>:is(a,button):not([hidden]) { display: block; padding: 10px }
+form { border-bottom: 1px solid #68b99b; padding-bottom: 12px; margin-bottom: 10px }
+input { flex: 1; min-width: 0; padding: 8px }
+input::placeholder { color: var(--light) }
+
+.hero { padding-bottom: 0 }
+.hero::after { content: ""; display: block; background: url(manglar.svg) center bottom / 100% auto no-repeat; aspect-ratio: 16/3; margin-top: -4%; pointer-events: none }
+.pitch { position: relative; z-index: 1 }
+#demo { border: none; padding-top: 5vw }
+.technical .hero::after { display: none }
+.technical #switch { position: static; transform: none; flex-direction: row }
+.technical .hero { display:flex; align-items:center; justify-content: center; gap: 30px }
+
+dialog a:hover,dialog button:hover,[data-copy]:hover { color: var(--green) }
+@media (min-width:1541px) {
+  .hero { max-width: none }
+  #switch { left: calc(50% - 735px) }
+}
+@media(max-width:1050px){
+  nav,kbd { display: none }
+  .step,.route,#demo { grid-template-columns: 1fr; gap: 30px }
+  #demo p { max-width: 620px }
+  .pitch { flex-direction: column; gap: 24px; text-align: center }
+  #switch { position: relative; top: auto; left: auto; transform:none; padding: 6px 12px; flex-direction:row; margin: 0 auto 34px; display: flex; width: fit-content }
+  .technical #switch { margin: 0 }
+  .technical .hero { flex-direction: column }
+  .hero::after { margin-top: -3% }
+}
+@media(max-width:650px){
+  header,footer { height: 74px; gap: 8px; font-size: 14px }
+  footer { flex-wrap: wrap }
+  .brand { font-size: 18px; gap: 6px }
+  .brand img { width: 30px; height: 30px }
+  .github { display: none }
+  header .btn { padding: 7px 10px; font-size: 13px }
+  .hero { padding-top: 20px; overflow: clip }
+  .hero::after { width: 104%; margin: 12px -2% 0 }
+  #poster { width: 96% }
+  .pitch { margin-top: 42px }
+  .actions { gap: 12px }
+  .actions a { font-size: 14px; padding: 11px 12px; gap: 5px }
+  .output,.output code { font-size: min(3.55vw,16px) }
+  .output { padding: 20px 10px }
+  .bar { padding: 0 10px; gap: 2px }
+  .lights { margin-right: 44px }
+  #how,#start,#demo { padding: 52px 6% }
+  h2,#demo h2 { font-size: 9.3vw }
+  .snippet { padding: 12px }
+  pre { font-size: 13px }
+  footer span { display: none }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mascot { transition: transform .35s }
+  .mascot:hover { transform: rotate(2deg) translateY(-4%) }
+}
+
+#start::before { content: ""; display: block; width: min(390px,80%); aspect-ratio: 480/165; margin: 0 auto 15px; background: url(descanso.svg) center/contain no-repeat }
+#start { padding-top: 40px }
+
+.guide { width: min(90%,840px); margin: 60px auto }
+.guide h1 { font-size: clamp(32px,6vw,76px); text-align: left }
+.guide h2 { font-size: clamp(24px,3vw,38px); text-align: left; margin: 46px 0 16px }
+.guide p { margin: 16px 0; overflow-wrap: anywhere }
+.guide pre { padding: 18px; background: var(--deep); color: var(--green); border-radius: 12px }
+.guide a { text-decoration: underline }

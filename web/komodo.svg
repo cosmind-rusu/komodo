@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 330">
+ <title>Komodo programando con su portátil</title>
+ <defs>
+  <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#08734a"/></pattern>
+ </defs>
+ <g stroke="#082f25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Coiled tail -->
+  <path fill="#69f6ae" d="M259 144C343 132 368 218 322 253Q279 285 233 252C213 227 231 204 258 201C303 194 316 239 274 233Q284 226 264 221Q250 228 268 240C326 259 351 160 255 180Z"/>
+  <path fill="#09a76f" stroke="none" d="M296 154Q337 172 331 211Q329 181 291 175Z"/>
+  <!-- Body and belly -->
+  <path fill="#69f6ae" d="M239 100Q306 132 283 229Q273 268 203 273L126 260Q99 225 145 121Z"/>
+  <path fill="#cdffdf" d="M155 145Q209 164 203 263L134 259Q101 217 155 145"/>
+  <path fill="url(#dots)" stroke="none" d="M202 125Q290 116 278 225L268 205Q257 177 209 169Z"/>
+  <path fill="none" d="M145 185 178 182M161 213 193 208M171 238 194 237" stroke-width="3"/>
+  <!-- Far eye -->
+  <path fill="#69f6ae" d="M91 81Q85 21 128 24Q158 24 164 62"/>
+  <ellipse cx="117" cy="59" rx="20" ry="25" fill="white"/>
+  <ellipse cx="112" cy="63" rx="9" ry="14" fill="#082f25"/>
+  <!-- Snout and cheek -->
+  <path fill="#69f6ae" d="M247 140Q227 167 184 163Q135 160 85 169C30 179 16 107 56 85Q71 77 103 72Q132 27 174 23C244 14 287 79 247 140Z"/>
+  <path fill="#cdffdf" stroke="none" d="M42 139Q96 156 143 119Q164 153 212 158Q186 161 162 159Q125 159 84 166Q53 170 42 139"/>
+  <path d="M39 135Q92 159 144 116M133 114Q144 112 149 121" fill="none"/>
+  <ellipse cx="67" cy="108" rx="4" ry="7" transform="rotate(26 67 108)" fill="#082f25" stroke="none"/>
+  <ellipse cx="48" cy="111" rx="3" ry="5" fill="#082f25" stroke="none"/>
+  <ellipse cx="164" cy="77" rx="38" ry="41" fill="white"/>
+  <ellipse cx="151" cy="85" rx="21" ry="26" fill="#082f25"/>
+  <circle cx="143" cy="76" r="8" fill="white" stroke="none"/>
+  <circle cx="159" cy="94" r="3.5" fill="white" stroke="none"/>
+  <path d="M132 31Q144 20 159 21" fill="none"/>
+  <g fill="#039966" stroke="none">
+   <circle cx="221" cy="60" r="9"/><circle cx="240" cy="82" r="6"/><circle cx="219" cy="86" r="5"/>
+   <circle cx="266" cy="169" r="6"/><circle cx="270" cy="188" r="4"/>
+  </g>
+  <ellipse cx="193" cy="125" rx="19" ry="9" fill="#009963" stroke="none"/>
+  <!-- Laptop -->
+  <path fill="#fff8f1" d="M185 270H51L12 170Q9 161 19 161H137Q146 161 150 171Z"/>
+  <path fill="#157250" d="M185 270H58L20 166H139Q145 166 147 173Z" stroke-width="3"/>
+  <path d="m76 204 15 10-10 10m18 0h14" fill="none" stroke="white" stroke-width="7"/>
+  <path fill="#fff8f1" d="M51 269H236Q240 282 222 283H68Q54 282 51 269Z"/>
+  <path fill="#69f6ae" d="M239 192Q254 226 207 239Q184 236 177 252Q172 269 187 265Q197 274 207 265Q221 270 226 257Q284 250 274 201"/>
+  <path d="m187 265 3-9m17 9 2-9" fill="none" stroke-width="3"/>
+  <path d="m48 48-20-9m33-7L50 12m-9 49-22-1" fill="none"/>
+ </g>
+</svg>

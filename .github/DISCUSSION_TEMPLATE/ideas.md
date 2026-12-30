@@ -1,6 +1,6 @@
 <!--
   Template for the "Ideas" discussion category.
-  Use this to propose new features, improvements, or changes to smuf.
+  Use this to propose new features, improvements, or changes to Komodo Tunnel.
 -->
 
 ## 💡 Feature suggestion

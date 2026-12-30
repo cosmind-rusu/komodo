@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuración · Komodo Tunnel</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><img width="40" height="40" src="logo.svg" alt="">Komodo Tunnel</a>
+    <a class="btn" href="index.html#start">Instalar</a>
+  </header>
+  <main class="guide">
+    <h1>Configuración</h1>
+    <p>Usa la misma versión en ambos equipos. Ejecuta los comandos de esta guía desde la carpeta que contiene los binarios.</p>
+    <h2>Servidor</h2>
+    <p>Apunta el dominio base y su registro comodín al servidor. Abre 7000 para el cliente y 80 y 443 para HTTPS automático. El asistente genera un token que debes guardar para el cliente.</p>
+    <pre>./komodo-server --setup</pre>
+    <h2>Cliente</h2>
+    <p>Arranca tu aplicación. Ejecuta el asistente, indica el servidor con su puerto, por ejemplo <code>tuneles.ejemplo.com:7000</code>, y pega el token. Cuando se te pida, indica el puerto local de la aplicación.</p>
+    <pre>./komodo --setup</pre>
+    <p>En las siguientes sesiones puedes pedir un subdominio estable, siempre que esté libre.</p>
+    <pre>./komodo --sub demo 3000</pre>
+    <h2 id="variables">Variables de entorno</h2>
+    <p>En el servidor, <code>KOMODO_DOMAIN</code> define el dominio base y <code>KOMODO_HTTPS=true</code> habilita HTTPS. Para escuchar fuera del equipo configura explícitamente <code>KOMODO_CONTROL_LISTEN_ADDR</code>, <code>KOMODO_HTTP_LISTEN_ADDR</code> y <code>KOMODO_HTTPS_LISTEN_ADDR</code>.</p>
+    <p>En el cliente, <code>KOMODO_SERVER</code> indica el destino. Ambos extremos comparten <code>KOMODO_AUTH_TOKEN</code>. El canal de control usa TLS por defecto. Si utilizas una CA privada, configura <code>KOMODO_TLS_CA_FILE</code> en el cliente.</p>
+    <p>El proceso consulta primero el entorno y después <code>.env</code>, <code>config.json</code> y el perfil correspondiente. Revisa las claves duplicadas antes de reiniciar. Los perfiles se guardan en <code>%APPDATA%\komodo</code> o <code>$HOME/komodo</code>.</p>
+    <h2>TCP y panel</h2>
+    <p>Para TCP, define el rango con <code>KOMODO_TCP_PORT_RANGE</code> y la interfaz con <code>KOMODO_TCP_LISTEN_HOST</code>. Abre únicamente los puertos necesarios y configura autenticación en el servicio que expones.</p>
+    <pre>./komodo --tcp 22</pre>
+    <p>Abre el dominio base por HTTPS con el usuario <code>komodo</code> y el token como contraseña. La API en <code>/_komodo/tunnels</code> también admite un token Bearer.</p>
+    <a href="index.html">← Volver a Komodo Tunnel</a>
+  </main>
+</body>
+</html>

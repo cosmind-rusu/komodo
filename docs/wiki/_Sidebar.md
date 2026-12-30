@@ -1,24 +1,21 @@
-# [smuf](./Home)
+# [Komodo Tunnel](Home.md)
 
 **Self-hosted HTTP and raw TCP tunnels**
 
 ## Getting started
 
-- [Installation](Installation)
-- [Quick Start](Quick-Start)
-- [Server Setup](Server-Setup)
-- [Client Usage](Client-Usage)
+- [Installation](Installation.md)
+- [Quick Start](Quick-Start.md)
+- [Server Setup](Server-Setup.md)
+- [Client Usage](Client-Usage.md)
 
 ## Reference
 
-- [Configuration](Configuration)
-- [Architecture](Architecture)
-- [Troubleshooting](Troubleshooting)
+- [Configuration](Configuration.md)
+- [Architecture](Architecture.md)
+- [Troubleshooting](Troubleshooting.md)
 
 ## Project
 
-- [Release Process](Release-Process)
-- [Releases](https://github.com/cosmind-rusu/smuf/releases)
-- [License](https://github.com/cosmind-rusu/smuf/blob/main/LICENSE)
-
-[GitHub](https://github.com/cosmind-rusu/smuf) · [Issues](https://github.com/cosmind-rusu/smuf/issues) · [Discussions](https://github.com/cosmind-rusu/smuf/discussions)
+- [Release Process](Release-Process.md)
+- [License](../../LICENSE)

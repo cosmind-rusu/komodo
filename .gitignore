@@ -1,12 +1,11 @@
 # IDE y configuración local
 /.claude
-/.windsurf
 
 # Binarios compilados
-/smuf
-/smuf.exe
-/smuf-server
-/smuf-server.exe
+/komodo
+/komodo.exe
+/komodo-server
+/komodo-server.exe
 *.exe
 *.dll
 *.so

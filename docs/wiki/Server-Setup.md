@@ -1,86 +1,137 @@
 # Server Setup
 
-An internet-facing server needs more than a running binary: the control listener, public listeners, DNS, and advertised URLs must describe the same topology.
+An internet-facing server needs control and public listeners, certificates, DNS, and advertised URLs that describe the same topology. The defaults bind only to loopback, so public exposure requires explicit addresses.
 
 ## Prerequisites
 
-- A host with a public route to the ports you will use.
+- A host with public routes to the ports you will use.
 - A base domain such as `tunnels.example.com`.
-- DNS records for both the base domain and `*.tunnels.example.com`, pointing to the same smuf-server instance.
-- Inbound TCP access to `SMUF_CONTROL_PORT`, default `7000`, and `SMUF_HTTP_PORT`, default `8080`.
-- A shared random token stored with restricted read access.
-- For raw TCP, a configured allocation range and inbound access to those public ports.
+- DNS records for both the base domain and `*.tunnels.example.com`, pointing to the same komodo-server instance.
+- A shared random token stored with restricted read access. It is required outside explicit loopback development.
+- A control TLS certificate, or direct ACME configuration that can supply one.
+- Inbound access to the control listener and the public HTTP or HTTPS listeners.
+- For raw TCP, a configured allocation range, explicit public bind host, and inbound access to those ports.
 
 A single base-domain DNS record is not enough for random or custom HTTP subdomains. A platform that provides only one HTTP hostname and no raw TCP control route does not satisfy these requirements.
 
-Install the server using [Installation](Installation), then configure it using [Configuration](Configuration).
+Install the server using [Installation](Installation.md), then configure it using [Configuration](Configuration.md).
 
-## Minimal HTTP configuration
+## Public ACME configuration
+
+Use this configuration when public ports 80 and 443 reach komodo-server directly and you want ACME to supply both public HTTPS and control TLS:
 
 ```env
-SMUF_DOMAIN=tunnels.example.com
-SMUF_AUTH_TOKEN=paste-a-long-random-token-here
-SMUF_CONTROL_PORT=7000
-SMUF_HTTP_PORT=8080
-SMUF_HTTPS=false
-SMUF_MAX_CONNS_PER_IP=5
-SMUF_CONN_RATE_PER_MIN=30
+KOMODO_DOMAIN=tunnels.example.com
+KOMODO_AUTH_TOKEN=paste-a-long-random-token-here
+KOMODO_CONTROL_LISTEN_ADDR=0.0.0.0:7000
+KOMODO_HTTP_LISTEN_ADDR=0.0.0.0:80
+KOMODO_HTTPS_LISTEN_ADDR=0.0.0.0:443
+KOMODO_CONTROL_TLS_MODE=tls
+KOMODO_HTTPS=true
+KOMODO_ACME_EMAIL=admin@example.com
+KOMODO_ACME_CACHE=/var/lib/komodo/certs
 ```
 
 Start the server from the environment where these values are set:
 
 ```bash
-./smuf-server
+./komodo-server
 ```
 
-Public tunnel URLs will use `http://<id>.tunnels.example.com:8080`. The base domain serves the dashboard. Do not expose this setup beyond a trusted network without reading the security notes below.
+The ACME HTTP-01 listener must be reachable on public port 80. HTTPS normally uses 443 and also supports TLS-ALPN-01. Both base and wildcard records must resolve correctly, and the service account must be able to write to the cache directory.
 
-## Direct HTTPS with Let's Encrypt
+The host policy allows the base domain and one label belonging to an active HTTP tunnel. Unknown, nested, and unrelated names do not pass the policy. Removing a tunnel blocks future approvals for its subdomain, although an existing cached certificate is not deleted. HTTP redirects validate Host and return 400 without `Location` for invalid values.
 
-Use this configuration when ports `80` and `443` reach smuf-server directly:
+Public URLs use HTTPS and omit port 443. Without an override, komodo derives advertised ports from `KOMODO_HTTP_LISTEN_ADDR` and `KOMODO_HTTPS_LISTEN_ADDR`. The legacy `KOMODO_HTTP_PORT` and `KOMODO_HTTPS_PORT` are fallbacks only when the full listen address is unavailable. If an external router maps different public ports, set `KOMODO_PUBLIC_HTTP_PORT` and `KOMODO_PUBLIC_HTTPS_PORT`. These overrides change URLs and redirects, not the bind or forwarding configuration.
+
+Real certificate issuance and renewal were not tested against Let's Encrypt during this change. Validate DNS, firewall rules, HTTP-01 or TLS-ALPN-01, cache persistence, and renewal in your environment before relying on ACME.
+
+## Manual certificates and private CA
+
+Manual public HTTPS and control certificates are configured independently. You may use the same pair in both places when its SANs cover every required name:
 
 ```env
-SMUF_DOMAIN=tunnels.example.com
-SMUF_AUTH_TOKEN=paste-a-long-random-token-here
-SMUF_CONTROL_PORT=7000
-SMUF_HTTP_PORT=80
-SMUF_HTTPS=true
-SMUF_HTTPS_PORT=443
-SMUF_ACME_EMAIL=admin@example.com
-SMUF_ACME_CACHE=/var/lib/smuf/certs
+KOMODO_DOMAIN=tunnels.example.com
+KOMODO_AUTH_TOKEN=paste-a-long-random-token-here
+KOMODO_CONTROL_LISTEN_ADDR=0.0.0.0:7000
+KOMODO_HTTP_LISTEN_ADDR=0.0.0.0:80
+KOMODO_HTTPS_LISTEN_ADDR=0.0.0.0:443
+KOMODO_CONTROL_TLS_CERT=/etc/komodo/tls/server.crt
+KOMODO_CONTROL_TLS_KEY=/etc/komodo/tls/server.key
+KOMODO_HTTPS=true
+KOMODO_HTTPS_TLS_CERT=/etc/komodo/tls/server.crt
+KOMODO_HTTPS_TLS_KEY=/etc/komodo/tls/server.key
 ```
 
-The ACME HTTP-01 listener must be reachable on public port `80`. The HTTPS listener normally uses `443`. Both the base domain and wildcard records must resolve correctly, and the service account must be able to write to the cache directory.
+The client verifies `KOMODO_TLS_SERVER_NAME`, which defaults to the host in `KOMODO_SERVER`:
 
-The current ACME policy accepts the configured base domain and every subdomain, not only names with registered tunnels. A TLS client can vary SNI to trigger on-demand certificate issuance attempts, cache growth, and certificate authority quota consumption. Keep the cache across restarts, but do not treat persistence as a defense against unwanted requests.
+```env
+KOMODO_SERVER=tunnels.example.com:7000
+KOMODO_AUTH_TOKEN=paste-the-same-token-here
+KOMODO_TLS_SERVER_NAME=tunnels.example.com
+KOMODO_TLS_CA_FILE=/etc/komodo/tls/private-ca.pem
+```
 
-This policy needs hardening before built-in HTTPS is exposed as a public service. Until then, prefer a reverse proxy that validates allowed hosts and terminates TLS with a wildcard certificate provisioned through DNS-01. This avoids smuf's per-SNI HTTP-01 issuance path. When smuf's own HTTPS redirect is enabled, it also constructs the redirect target from the request `Host` without validating it, so host validation at a trusted proxy is important.
+The control certificate needs `DNS:tunnels.example.com` in its SAN. A public certificate for wildcard HTTP tunnels also needs `DNS:*.tunnels.example.com`. An IP control address requires an IP SAN instead. The private CA file is added to system roots and must contain valid PEM certificates.
 
-Public HTTPS does not encrypt the raw TCP control connection between `smuf` and `smuf-server`.
+For a disposable Bash-only test setup, the following commands create a private CA and a signed server certificate. Run them in a dedicated temporary directory, protect the generated keys, and do not reuse this CA for a public deployment:
 
-If an external router maps different public ports, `SMUF_PUBLIC_HTTP_PORT` and `SMUF_PUBLIC_HTTPS_PORT` adjust the ports printed in tunnel URLs. They do not configure the mapping itself.
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
+  -subj "/CN=komodo disposable test CA" \
+  -addext "basicConstraints=critical,CA=true" \
+  -keyout private-ca.key -out private-ca.pem
+
+openssl req -newkey rsa:2048 -nodes \
+  -subj "/CN=tunnels.example.com" \
+  -addext "subjectAltName=DNS:tunnels.example.com,DNS:*.tunnels.example.com" \
+  -keyout server.key -out server.csr
+
+openssl x509 -req -in server.csr \
+  -CA private-ca.pem -CAkey private-ca.key -CAcreateserial \
+  -days 30 -out server.crt \
+  -extfile <(printf 'subjectAltName=DNS:tunnels.example.com,DNS:*.tunnels.example.com\nextendedKeyUsage=serverAuth\n')
+```
+
+Use the resulting paths in the manual configuration above. The automated tests generate ephemeral certificates in Go instead; these shell commands are operator examples, not evidence of external CA or ACME validation.
+
+Manual certificates are loaded at startup and are not watched for changes. Restart the server after replacing them. The client reads its CA file again on every connection and reconnection.
+
+## Local-only development
+
+The default bind addresses are loopback, but TLS still needs a certificate. For an explicitly unencrypted local test, keep those addresses and set on both sides:
+
+```env
+KOMODO_DOMAIN=localhost
+KOMODO_CONTROL_TLS_MODE=plaintext
+KOMODO_INSECURE_MODE=loopback
+```
+
+Use `KOMODO_SERVER=localhost:7000` on the client. An empty token is allowed only when every enabled listener is loopback and this policy is explicit. If the server has a token, the client must still present it.
+
+`KOMODO_INSECURE_MODE=protected` is a separate declaration for a protected network. It permits plaintext when `KOMODO_CONTROL_TLS_MODE=plaintext`, and permits public HTTP without HTTPS. It does not remove the remote token requirement and is not a recommended public migration path.
 
 ## systemd service
 
-The following is a Linux systemd example. It uses a dynamic service account and a persistent state directory. The capability setting permits binding to ports `80` and `443` without running the process as root.
+The following Linux example uses a dynamic service account, persistent state, and manual certificate paths. Adapt it to your certificate layout and distribution. The capability setting permits binding to ports 80 and 443 without running as root.
 
-Create `/etc/smuf/smuf-server.env` with the desired configuration, including an absolute `SMUF_ACME_CACHE=/var/lib/smuf/certs` when HTTPS is enabled. Then create `/etc/systemd/system/smuf-server.service`:
+Create `/etc/komodo/komodo-server.env` with the desired configuration. Use an absolute `KOMODO_ACME_CACHE=/var/lib/komodo/certs` for ACME, or absolute manual certificate paths. Then create `/etc/systemd/system/komodo-server.service`:
 
 ```ini
 [Unit]
-Description=smuf HTTP and TCP tunnel server
+Description=komodo HTTP and TCP tunnel server
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=simple
-EnvironmentFile=/etc/smuf/smuf-server.env
-ExecStart=/usr/local/bin/smuf-server
+EnvironmentFile=/etc/komodo/komodo-server.env
+ExecStart=/usr/local/bin/komodo-server
 Restart=on-failure
 RestartSec=5
 DynamicUser=yes
-StateDirectory=smuf
-WorkingDirectory=/var/lib/smuf
+StateDirectory=komodo
+WorkingDirectory=/var/lib/komodo
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 
@@ -92,36 +143,54 @@ Enable and inspect the service:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now smuf-server
-sudo systemctl status smuf-server
-journalctl -u smuf-server
+sudo systemctl enable --now komodo-server
+sudo systemctl status komodo-server
+journalctl -u komodo-server
 ```
 
-Check that the environment file is readable by systemd but not by unrelated users. Adapt paths and service management to your distribution and local policy.
+Ensure the service account can read certificates and keys but unrelated users cannot. SIGINT and SIGTERM initiate bounded shutdown using `KOMODO_SHUTDOWN_TIMEOUT`, default 5 seconds. A timeout is an error and does not guarantee that every active byte or hijacked connection drains.
 
 ## Docker Compose
 
-The supplied Compose example builds the server, publishes `7000`, `8080`, `80`, and `443`, and mounts `./certs` at `/app/certs`. Replace its placeholder domain and provide `SMUF_AUTH_TOKEN` in the Compose environment.
+The supplied Compose example builds only the server and configures public wildcard listeners, TLS control, and HTTPS with ACME. It requires both values in the shell running Compose:
 
-For direct HTTPS, change the example to use `SMUF_HTTP_PORT=80` and `SMUF_HTTPS=true`; merely enabling HTTPS while leaving the ACME listener on an unreachable port will not satisfy HTTP-01.
+```bash
+export KOMODO_DOMAIN=tunnels.example.com
+export KOMODO_AUTH_TOKEN="$(openssl rand -hex 32)"
+docker compose up -d
+```
 
-The example sets `SMUF_TCP_PORT_RANGE=20000-30000` but does not publish those ports. Add explicit host mappings for a narrower range you actually need, then allow those host ports through external firewalls. Container port declarations alone do not create provider firewall rules.
+The example publishes:
+
+- control port `7000`;
+- HTTP port `80` for ACME challenges and redirects;
+- HTTPS port `443`;
+- raw TCP range `20000-20099`, mapped to the same container range.
+
+It sets `KOMODO_TCP_LISTEN_HOST=0.0.0.0` and mounts `./certs` at `/app/certs` for ACME state. Allow the control, HTTP, HTTPS, and intended TCP ports through external firewalls. The previous 8080 mapping is not part of this HTTPS example.
+
+`.dockerignore` keeps local environment files, certificate material, VCS metadata, native binaries, logs, and build artifacts out of the Docker build context. It does not protect secrets mounted or injected at runtime.
+
+The image build and Compose startup were not executed during this change. The files were reviewed statically. ACME and public reachability still require environment-specific validation.
 
 ## Reverse proxies and hosted platforms
 
-The control port requires raw TCP forwarding. An HTTP-only reverse proxy cannot accept the smuf client handshake. Public HTTP routing must preserve the subdomain in `Host`, including for WebSocket upgrades and streaming responses.
+The control port requires raw TCP forwarding with TLS. An HTTP-only reverse proxy cannot accept the komodo client handshake. Public HTTP routing must preserve the subdomain in Host, including for WebSocket upgrades and streaming responses.
 
-When a proxy terminates TLS, smuf sees an HTTP connection and derives forwarding headers from that request. Test absolute redirects and URL generation in the local application. The client prints `https` only when smuf's own `SMUF_HTTPS` mode is enabled, so externally terminated TLS also requires care when interpreting the printed URL.
+When a proxy terminates public TLS and forwards HTTP to komodo, a non-loopback internal HTTP listener requires `KOMODO_INSECURE_MODE=protected`. Use that only if the internal network is actually protected. Keep control TLS enabled with its own certificate. The client prints `https` only when Komodo Tunnel's own HTTPS mode is enabled, so externally terminated TLS can make the printed scheme differ from the public URL.
 
-The server stores active tunnel state in memory. Keep control and public traffic on the same instance and do not assume that horizontal scaling will work. The supplied Railway configuration fixes one replica. See the [Railway deployment notes](https://github.com/cosmind-rusu/smuf/blob/main/docs/railway-template-description.md) for the remaining networking checks.
+When komodo terminates HTTPS, its own Host policy and redirects apply. A reverse proxy in front should still restrict unrelated hosts and preserve the expected Host and SNI values.
+
+The server stores active tunnel state in memory. Keep control and public traffic on the same instance and do not assume horizontal scaling will work.
 
 ## Internet-facing checklist
 
-- Use the current server for demos or protected personal use, not as a public multi-tenant service.
-- Set `SMUF_AUTH_TOKEN`; an empty value disables client authentication.
-- Treat the control channel as unencrypted TCP. Use a protected network path when token and tunneled traffic must not cross the network in clear text.
-- Protect exposed applications independently. Tunnel registration authentication does not authenticate public visitors.
-- Restrict the unauthenticated dashboard and `/_smuf/tunnels` if tunnel URLs, local ports, and client IPs should not be public.
-- Open only required ports, and restrict source addresses for sensitive raw TCP services where your network allows it.
-- Keep control limits enabled and remember that clients behind NAT or a TCP proxy can share the same observed IP bucket. There are no server-wide limits on connections, yamux streams, memory, CPU, or bandwidth.
-- Persist and protect ACME state, monitor service logs, and test recovery after a server restart. Do not expose the current per-SNI ACME policy or unvalidated HTTPS redirect directly to an untrusted public network.
+- Set a long random `KOMODO_AUTH_TOKEN`; startup rejects tokenless non-loopback listeners.
+- Keep control TLS enabled and verify the server certificate. Use plaintext only under an explicit loopback or protected-network policy.
+- Protect exposed applications independently. Registration and dashboard authentication do not authenticate public visitors.
+- Serve the dashboard through HTTPS outside a protected network. Public HTTP without HTTPS is rejected unless `KOMODO_INSECURE_MODE=protected` is explicit.
+- Open only required ports and restrict source addresses for sensitive raw TCP services where your network allows it.
+- Review global and per-IP limits. They do not cap memory, CPU, bandwidth, goroutines, or bytes.
+- Persist and protect ACME state and private keys. Restart after replacing manual certificates.
+- Test reconnection, immediate raw TCP connection after `OK`, and bounded shutdown in your environment.
+- Do not treat the presence of Docker configuration as proof of external connectivity or production readiness.

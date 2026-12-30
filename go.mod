@@ -1,4 +1,4 @@
-module github.com/cdrusu/smuf
+module github.com/cosmind-rusu/komodo
 
 go 1.26.3
 

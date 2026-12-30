@@ -1,76 +1,42 @@
 #!/usr/bin/env python3
-"""Run smuf demo script and create a real asciinema v2 cast from its output."""
+"""Record the local Komodo Tunnel demo as an asciinema cast and SVG."""
 
 import json
+from pathlib import Path
 import subprocess
 import sys
 import time
-import os
 
-def main():
-    script_path = os.path.expanduser("~/Desktop/smuf/scripts/real_demo.sh")
-    output_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/smuf-demo-cast.json"
 
-    # Run the demo and capture output line by line with timestamps
-    start = time.time()
-    events = []
-
-    # Track lines for dedup
-    last_line = ""
-
-    proc = subprocess.Popen(
-        ["bash", script_path],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
-    )
-
-    lines = []
-    for line in proc.stdout:
-        # Deduplicate consecutive identical lines (from pkill retries etc.)
-        clean_line = line.rstrip("\n")
-        # Don't dedup, just record everything
-        ts = round(time.time() - start, 3)
-        events.append([ts, "o", line])
-        lines.append(clean_line)
-
-    proc.wait()
-
-    total_duration = events[-1][0] if events else 0
-
-    # Header
-    header = {
-        "version": 2,
-        "width": 80,
-        "height": 28,
-        "timestamp": int(start),
-        "title": "smuf — self-hosted HTTP tunnel (real demo)",
-        "env": {
-            "TERM": "xterm-256color",
-            "SHELL": "/bin/bash",
-        },
+def komodo_record_demo():
+    komodo_script = Path(__file__).with_name("real_demo.sh")
+    komodo_output = Path(sys.argv[1] if len(sys.argv) > 1 else "komodo-demo.cast")
+    komodo_start = time.monotonic()
+    komodo_header = {
+        "version": 2, "width": 80, "height": 28,
+        "timestamp": int(time.time()), "title": "Komodo Tunnel",
+        "env": {"TERM": "xterm-256color", "SHELL": "/bin/bash"},
     }
+    with komodo_output.open("w", encoding="utf-8") as komodo_file:
+        print(json.dumps(komodo_header), file=komodo_file)
+        with subprocess.Popen(
+            ["bash", str(komodo_script)], stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+        ) as komodo_proc:
+            for komodo_line in komodo_proc.stdout:
+                komodo_elapsed = round(time.monotonic() - komodo_start, 3)
+                print(json.dumps([komodo_elapsed, "o", komodo_line]), file=komodo_file)
+            if komodo_proc.wait():
+                raise SystemExit("Komodo Tunnel demo failed. Check the cast for details.")
 
-    with open(output_path, "w") as f:
-        f.write(json.dumps(header) + "\n")
-        for ev in events:
-            f.write(json.dumps(ev) + "\n")
-
-    print(f"✓ Real cast written to {output_path}")
-    print(f"  Duration: {total_duration:.1f}s")
-    print(f"  Lines: {len(lines)}")
-    print(f"  Events: {len(events)}")
-
-    # Convert to SVG
-    svg_path = output_path.replace(".json", ".svg")
-    subprocess.run(
-        ["npx", "svg-term", "--out", svg_path, "--window", "--height", "28"],
-        stdin=open(output_path),
-        capture_output=False,
-    )
-    print(f"✓ SVG written to {svg_path}")
+    komodo_svg = komodo_output.with_suffix(".svg")
+    if komodo_output == komodo_svg:
+        raise SystemExit("Use a .cast or .json file for the recording.")
+    with komodo_output.open("rb") as komodo_cast:
+        subprocess.run(["npx", "svg-term", "--out", str(komodo_svg), "--window",
+                        "--height", "28"], stdin=komodo_cast, check=True)
+    print(f"Recorded {komodo_output} and {komodo_svg}")
 
 
 if __name__ == "__main__":
-    main()
+    komodo_record_demo()

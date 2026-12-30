@@ -1,17 +1,17 @@
 <!--
   Template for the "Show and tell" discussion category.
-  Share what you've built, configured, or automated with smuf!
+  Share what you've built, configured, or automated with Komodo Tunnel!
 -->
 
-## 🚀 What I built with smuf
+## 🚀 What I built with Komodo Tunnel
 
 **Describe your setup:**
 
 <!-- What are you tunneling? What's your infrastructure like? -->
 
-**Why smuf?**
+**Why Komodo Tunnel?**
 
-<!-- Why did you choose smuf over ngrok, bore, or other alternatives? -->
+<!-- Why did you choose Komodo Tunnel over ngrok, bore, or other alternatives? -->
 
 **Screenshots / terminal output:**
 

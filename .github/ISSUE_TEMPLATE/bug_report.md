@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Reporta un problema con smuf
+about: Reporta un problema con Komodo Tunnel
 title: ''
 labels: bug
 assignees: ''
@@ -19,7 +19,7 @@ Pasos para reproducir el comportamiento:
 Qué esperabas que pasara.
 
 **Entorno**
-- Versión de smuf:
+- Versión de Komodo Tunnel:
 - Sistema operativo:
 - ¿Cliente, servidor o ambos?:
 

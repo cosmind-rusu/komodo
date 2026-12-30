@@ -1,1 +1,0 @@
-Self-hosted HTTP and raw TCP tunnels in Go, with yamux and token-based registration. Railway deployment requires public TCP control access and wildcard HTTP routing; verify both before use.

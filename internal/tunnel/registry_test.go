@@ -8,106 +8,106 @@ import (
 	"github.com/hashicorp/yamux"
 )
 
-func TestRegistryAddGetRemove(t *testing.T) {
-	r := NewRegistry()
-	e := &TunnelEntry{
+func TestKomodoRegistryAddGetRemove(komodoT *testing.T) {
+	komodoR := KomodoNewRegistry()
+	komodoE := &TunnelEntry{
 		Port:      "3000",
 		PublicURL: "http://test.localhost:8080",
 		ClientIP:  "127.0.0.1",
 		CreatedAt: time.Now(),
 	}
 
-	r.Add("abc123", e)
+	komodoR.KomodoAdd("abc123", komodoE)
 
-	got, ok := r.Get("abc123")
-	if !ok {
-		t.Fatal("expected entry to exist")
+	komodoGot, komodoOk := komodoR.KomodoGet("abc123")
+	if !komodoOk {
+		komodoT.Fatal("expected entry to exist")
 	}
-	if got.Port != "3000" {
-		t.Fatalf("expected port 3000, got %s", got.Port)
+	if komodoGot.Port != "3000" {
+		komodoT.Fatalf("expected port 3000, got %s", komodoGot.Port)
 	}
 
-	r.Remove("abc123")
-	_, ok = r.Get("abc123")
-	if ok {
-		t.Fatal("expected entry to be removed")
-	}
-}
-
-func TestRegistryHas(t *testing.T) {
-	r := NewRegistry()
-	r.Add("foo", &TunnelEntry{Port: "8080", CreatedAt: time.Now()})
-
-	if !r.Has("foo") {
-		t.Error("expected Has(foo) = true")
-	}
-	if r.Has("bar") {
-		t.Error("expected Has(bar) = false")
+	komodoR.KomodoRemove("abc123")
+	_, komodoOk = komodoR.KomodoGet("abc123")
+	if komodoOk {
+		komodoT.Fatal("expected entry to be removed")
 	}
 }
 
-func TestRegistryList(t *testing.T) {
-	r := NewRegistry()
-	r.Add("a", &TunnelEntry{Port: "1", PublicURL: "u1", ClientIP: "ip1", CreatedAt: time.Now()})
-	r.Add("b", &TunnelEntry{Port: "2", PublicURL: "u2", ClientIP: "ip2", CreatedAt: time.Now()})
+func TestKomodoRegistryHas(komodoT *testing.T) {
+	komodoR := KomodoNewRegistry()
+	komodoR.KomodoAdd("foo", &TunnelEntry{Port: "8080", CreatedAt: time.Now()})
 
-	list := r.List()
-	if len(list) != 2 {
-		t.Fatalf("expected 2 entries, got %d", len(list))
+	if !komodoR.KomodoHas("foo") {
+		komodoT.Error("expected Has(foo) = true")
+	}
+	if komodoR.KomodoHas("bar") {
+		komodoT.Error("expected Has(bar) = false")
 	}
 }
 
-func TestRegistryConcurrent(t *testing.T) {
-	r := NewRegistry()
+func TestKomodoRegistryList(komodoT *testing.T) {
+	komodoR := KomodoNewRegistry()
+	komodoR.KomodoAdd("a", &TunnelEntry{Port: "1", PublicURL: "u1", ClientIP: "ip1", CreatedAt: time.Now()})
+	komodoR.KomodoAdd("b", &TunnelEntry{Port: "2", PublicURL: "u2", ClientIP: "ip2", CreatedAt: time.Now()})
+
+	komodoList := komodoR.KomodoList()
+	if len(komodoList) != 2 {
+		komodoT.Fatalf("expected 2 entries, got %d", len(komodoList))
+	}
+}
+
+func TestKomodoRegistryConcurrent(komodoT *testing.T) {
+	komodoR := KomodoNewRegistry()
 	// Simular uso concurrente básico sin panic
-	go r.Add("x", &TunnelEntry{Port: "1", CreatedAt: time.Now()})
-	go r.Add("y", &TunnelEntry{Port: "2", CreatedAt: time.Now()})
-	go func() { r.Get("x") }()
-	go func() { r.List() }()
+	go komodoR.KomodoAdd("x", &TunnelEntry{Port: "1", CreatedAt: time.Now()})
+	go komodoR.KomodoAdd("y", &TunnelEntry{Port: "2", CreatedAt: time.Now()})
+	go func() { komodoR.KomodoGet("x") }()
+	go func() { komodoR.KomodoList() }()
 	time.Sleep(50 * time.Millisecond)
 }
 
-func TestRegistryAddIfAbsent(t *testing.T) {
-	r := NewRegistry()
-	if !r.AddIfAbsent("dup", &TunnelEntry{Port: "1", CreatedAt: time.Now()}) {
-		t.Fatal("first AddIfAbsent should succeed")
+func TestKomodoRegistryAddIfAbsent(komodoT *testing.T) {
+	komodoR := KomodoNewRegistry()
+	if !komodoR.KomodoAddIfAbsent("dup", &TunnelEntry{Port: "1", CreatedAt: time.Now()}) {
+		komodoT.Fatal("first AddIfAbsent should succeed")
 	}
-	if r.AddIfAbsent("dup", &TunnelEntry{Port: "2", CreatedAt: time.Now()}) {
-		t.Fatal("second AddIfAbsent with the same ID should fail")
+	if komodoR.KomodoAddIfAbsent("dup", &TunnelEntry{Port: "2", CreatedAt: time.Now()}) {
+		komodoT.Fatal("second AddIfAbsent with the same ID should fail")
 	}
-	got, ok := r.Get("dup")
-	if !ok {
-		t.Fatal("expected entry to exist")
+	komodoGot, komodoOk := komodoR.KomodoGet("dup")
+	if !komodoOk {
+		komodoT.Fatal("expected entry to exist")
 	}
-	if got.Port != "1" {
-		t.Fatalf("existing entry was overwritten: port = %s, want 1", got.Port)
+	if komodoGot.Port != "1" {
+		komodoT.Fatalf("existing entry was overwritten: port = %s, want 1", komodoGot.Port)
 	}
 }
 
-func TestRegistryCloseAll(t *testing.T) {
-	r := NewRegistry()
+func TestKomodoRegistryCloseAll(komodoT *testing.T) {
+	komodoR := KomodoNewRegistry()
 
-	// Sesión yamux real sobre net.Pipe para comprobar que CloseAll la cierra.
-	srvConn, cliConn := net.Pipe()
-	serverSession, err := yamux.Server(srvConn, yamux.DefaultConfig())
-	if err != nil {
-		t.Fatalf("yamux.Server: %v", err)
+	// Sesión yamux real sobre net.Pipe para comprobar que KomodoCloseAll la cierra.
+	komodoSrvConn, komodoCliConn := net.Pipe()
+	komodoServerSession, komodoErr := yamux.Server(komodoSrvConn, yamux.DefaultConfig())
+	if komodoErr != nil {
+		komodoT.Fatalf("yamux.Server: %v", komodoErr)
 	}
-	clientSession, err := yamux.Client(cliConn, yamux.DefaultConfig())
-	if err != nil {
-		t.Fatalf("yamux.Client: %v", err)
+	komodoClientSession, komodoErr := yamux.Client(komodoCliConn, yamux.DefaultConfig())
+	if komodoErr != nil {
+		komodoT.Fatalf("yamux.Client: %v", komodoErr)
 	}
-	defer clientSession.Close()
+	defer komodoClientSession.Close()
 
-	r.Add("t1", &TunnelEntry{Session: serverSession, CreatedAt: time.Now()})
-	r.Add("t2", &TunnelEntry{CreatedAt: time.Now()}) // sin sesión: no debe romper
+	komodoR.KomodoAdd("t1", &TunnelEntry{Session: komodoServerSession, CreatedAt: time.Now()})
+	komodoR.KomodoAdd("t2", &TunnelEntry{CreatedAt: time.Now()}) // sin sesión: no debe romper
 
-	r.CloseAll()
+	komodoR.KomodoCloseAll()
 
 	select {
-	case <-serverSession.CloseChan():
+	case <-komodoServerSession.CloseChan():
 	case <-time.After(2 * time.Second):
-		t.Fatal("CloseAll did not close the session")
+		komodoT.Fatal("CloseAll did not close the session")
 	}
 }
 

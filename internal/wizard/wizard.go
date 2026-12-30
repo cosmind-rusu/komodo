@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -15,322 +16,421 @@ import (
 
 // ServerConfig representa la configuración del servidor
 type ServerConfig struct {
-	Domain        string
-	AuthToken     string
-	HTTPPort      string
-	HTTPSEnabled  bool
-	HTTPSPort     string
-	ACMEEmail     string
-	ControlPort   string
-	MaxConnsPerIP string
+	Domain            string
+	AuthToken         string
+	HTTPPort          string
+	HTTPSEnabled      bool
+	HTTPSPort         string
+	ACMEEmail         string
+	ControlPort       string
+	MaxConnsPerIP     string
+	ControlListenAddr string
+	HTTPListenAddr    string
+	HTTPSListenAddr   string
+	ControlTLSMode    string
+	ControlTLSCert    string
+	ControlTLSKey     string
+	HTTPSTLSCert      string
+	HTTPSTLSKey       string
+	InsecureMode      string
 }
 
 // ClientConfig representa la configuración del cliente
 type ClientConfig struct {
-	Server    string
-	AuthToken string
-	Subdomain string
+	Server         string
+	AuthToken      string
+	Subdomain      string
+	ControlTLSMode string
+	TLSServerName  string
+	TLSCAFile      string
+	InsecureMode   string
 }
 
-const logoRed = "\033[38;5;203m"
-const logoReset = "\033[0m"
-const logoBold = "\033[1m"
-const logoGray = "\033[38;5;245m"
+const komodoLogoGreen = "\033[38;5;84m"
+const komodoLogoReset = "\033[0m"
+const komodoLogoBold = "\033[1m"
+const komodoLogoGray = "\033[38;5;245m"
 
-func printLogo() {
-	logo := logoRed + `
-                           ++++++                            
-                        +++++++++++++                        
-                      +++++++++++++++++                      
-                     +++++++++++++++++++                     
-                    ++++++++++++++++++++++++                 
-             +++++++++++++++++++++++++++++++++               
-           ++++++++++++++++++++++++++++++++++++++++          
-          ++++++++++++++++++++++++++++++++++++++++++++       
-         ++++++++++++++++++++++++++++++++++++++++++++++      
-         ++++++++++++++++++++++++++++++++++++++++++++++      
-         ++++++++++++++++++++++++++++++++++++++++++++++      
-          ++++++++++++++++++++++++++++++++++++++++++++       
-            ++++++++++++++++++++++++++++++++++++++++         
-                                                             
-            +++++++++++++++++++++++++++++++++                
-                       +++++++++++                           
-` + logoReset + `
-`
-	fmt.Print(logo)
+func komodoPrintLogo() {
+	fmt.Println(komodoLogoGreen + komodoLogoBold + "  Komodo Tunnel" + komodoLogoReset)
 }
 
-// RunServerWizard ejecuta el wizard interactivo para configurar smuf-server
-func RunServerWizard() (*ServerConfig, error) {
-	printLogo()
-	fmt.Println(logoBold + "  Configuración del servidor" + logoReset)
-	fmt.Println(logoGray + "  Responde unas preguntas y estarás listo." + logoReset)
+// KomodoRunServerWizard ejecuta el wizard interactivo para configurar komodo-server
+func KomodoRunServerWizard() (*ServerConfig, error) {
+	komodoPrintLogo()
+	fmt.Println(komodoLogoBold + "  Configuración del servidor" + komodoLogoReset)
+	fmt.Println(komodoLogoGray + "  Responde unas preguntas y estarás listo." + komodoLogoReset)
 	fmt.Println()
 
-	cfg := &ServerConfig{
-		HTTPPort:      "8080",
-		HTTPSPort:     "443",
-		ControlPort:   "7000",
-		MaxConnsPerIP: "5",
+	komodoCfg := &ServerConfig{
+		HTTPPort:          "8080",
+		HTTPSPort:         "443",
+		ControlPort:       "7000",
+		MaxConnsPerIP:     "5",
+		ControlListenAddr: "0.0.0.0:7000",
+		HTTPListenAddr:    "0.0.0.0:8080",
+		HTTPSListenAddr:   "0.0.0.0:443",
+		ControlTLSMode:    "tls",
 	}
 
 	// Paso 1: Dominio
-	fmt.Println(logoGray + "  [1/3] Dominio" + logoReset)
-	if err := survey.AskOne(&survey.Input{
+	fmt.Println(komodoLogoGray + "  [1/3] Dominio" + komodoLogoReset)
+	if komodoErr := survey.AskOne(&survey.Input{
 		Message: "Tu dominio (ej: miapp.com):",
 		Help:    "Los túneles serán como abc123.tudominio.com\nUsa 'localhost' para pruebas locales",
 		Default: "localhost",
-	}, &cfg.Domain, survey.WithValidator(survey.Required)); err != nil {
-		return nil, err
+	}, &komodoCfg.Domain, survey.WithValidator(survey.Required)); komodoErr != nil {
+		return nil, komodoErr
 	}
 	fmt.Println()
 
 	// Paso 2: Token de autenticación
-	fmt.Println(logoGray + "  [2/3] Seguridad" + logoReset)
+	fmt.Println(komodoLogoGray + "  [2/3] Seguridad" + komodoLogoReset)
 
 	// Siempre generar token automáticamente para simplificar
-	token, err := generateSecureToken()
-	if err != nil {
-		return nil, fmt.Errorf("error generando token: %w", err)
+	komodoToken, komodoErr := komodoGenerateSecureToken()
+	if komodoErr != nil {
+		return nil, fmt.Errorf("error generando token: %w", komodoErr)
 	}
-	cfg.AuthToken = token
+	komodoCfg.AuthToken = komodoToken
 
 	fmt.Println()
-	fmt.Println(logoRed + "  ✓" + logoReset + " Token generado automáticamente:")
+	fmt.Println(komodoLogoGreen + "  ✓" + komodoLogoReset + " Token generado automáticamente:")
 	fmt.Println()
-	fmt.Println(logoBold + "    " + token + logoReset)
+	fmt.Println(komodoLogoBold + "    " + komodoToken + komodoLogoReset)
 	fmt.Println()
-	fmt.Println(logoGray + "    └─ Copia este token, lo necesitarás en tu ordenador" + logoReset)
+	fmt.Println(komodoLogoGray + "    └─ Copia este token, lo necesitarás en tu ordenador" + komodoLogoReset)
 	fmt.Println()
 
 	// Paso 3: HTTPS
-	fmt.Println(logoGray + "  [3/3] HTTPS" + logoReset)
-	if cfg.Domain != "localhost" {
-		if err := survey.AskOne(&survey.Confirm{
+	fmt.Println(komodoLogoGray + "  [3/3] HTTPS" + komodoLogoReset)
+	if komodoCfg.Domain != "localhost" {
+		if komodoErr := survey.AskOne(&survey.Confirm{
 			Message: "¿Activar HTTPS automático?",
 			Help:    "Certificado gratis con Let's Encrypt. Requiere puertos 80 y 443 abiertos.",
 			Default: true,
-		}, &cfg.HTTPSEnabled); err != nil {
-			return nil, err
+		}, &komodoCfg.HTTPSEnabled); komodoErr != nil {
+			return nil, komodoErr
 		}
 
-		if cfg.HTTPSEnabled {
-			cfg.HTTPPort = "80"
-			if err := survey.AskOne(&survey.Input{
+		if komodoCfg.HTTPSEnabled {
+			komodoCfg.HTTPPort = "80"
+			komodoCfg.HTTPListenAddr = "0.0.0.0:80"
+			if komodoErr := survey.AskOne(&survey.Input{
 				Message: "Tu email (para avisos de certificado):",
 				Help:    "Opcional. Let's Encrypt te avisará si el certificado va a caducar.",
-			}, &cfg.ACMEEmail); err != nil {
-				return nil, err
+			}, &komodoCfg.ACMEEmail); komodoErr != nil {
+				return nil, komodoErr
 			}
+		} else {
+			fmt.Println(komodoLogoGray + "  Sin ACME, HTTPS y el canal de control necesitan un certificado TLS firmado." + komodoLogoReset)
+			if komodoErr := survey.AskOne(&survey.Input{Message: "Ruta del certificado TLS:"}, &komodoCfg.ControlTLSCert, survey.WithValidator(survey.Required)); komodoErr != nil {
+				return nil, komodoErr
+			}
+			if komodoErr := survey.AskOne(&survey.Input{Message: "Ruta de la clave privada TLS:"}, &komodoCfg.ControlTLSKey, survey.WithValidator(survey.Required)); komodoErr != nil {
+				return nil, komodoErr
+			}
+			komodoCfg.HTTPSEnabled = true
+			komodoCfg.HTTPPort = "80"
+			komodoCfg.HTTPListenAddr = "0.0.0.0:80"
+			komodoCfg.HTTPSTLSCert = komodoCfg.ControlTLSCert
+			komodoCfg.HTTPSTLSKey = komodoCfg.ControlTLSKey
 		}
 	} else {
-		fmt.Println(logoGray + "  (HTTPS no disponible en localhost)" + logoReset)
+		komodoCfg.ControlListenAddr = "127.0.0.1:7000"
+		komodoCfg.HTTPListenAddr = "127.0.0.1:8080"
+		komodoCfg.HTTPSListenAddr = "127.0.0.1:443"
+		komodoCfg.ControlTLSMode = "plaintext"
+		komodoCfg.InsecureMode = "loopback"
+		fmt.Println(komodoLogoGray + "  Desarrollo local explícito: loopback y plaintext." + komodoLogoReset)
 	}
 	fmt.Println()
 
 	// Guardar automáticamente - es lo más sencillo
-	if err := saveServerEnv(cfg); err != nil {
-		fmt.Printf(logoRed+"  ⚠"+logoReset+" No se pudo guardar la configuración: %v\n", err)
+	if komodoErr := komodoSaveServerEnv(komodoCfg); komodoErr != nil {
+		fmt.Printf(komodoLogoGreen+"  ⚠"+komodoLogoReset+" No se pudo guardar la configuración: %v\n", komodoErr)
 	} else {
-		fmt.Println(logoRed + "  ✓" + logoReset + " Configuración guardada en tu perfil de usuario")
+		fmt.Println(komodoLogoGreen + "  ✓" + komodoLogoReset + " Configuración guardada en tu perfil de usuario")
 	}
 
 	// Resumen final
 	fmt.Println()
-	fmt.Println(logoBold + "  ¡Listo! Tu servidor está configurado." + logoReset)
+	fmt.Println(komodoLogoBold + "  ¡Listo! Tu servidor está configurado." + komodoLogoReset)
 	fmt.Println()
-	fmt.Println(logoGray + "  Próximos pasos:" + logoReset)
-	fmt.Println("  1. En tu ordenador, ejecuta: " + logoBold + "smuf --setup" + logoReset)
+	fmt.Println(komodoLogoGray + "  Próximos pasos:" + komodoLogoReset)
+	fmt.Println("  1. En tu ordenador, ejecuta: " + komodoLogoBold + "komodo --setup" + komodoLogoReset)
 	fmt.Println("  2. Pega el token cuando te lo pida")
-	fmt.Println("  3. Luego solo: " + logoBold + "smuf 3000" + logoReset + " (o el puerto de tu app)")
+	fmt.Println("  3. Luego solo: " + komodoLogoBold + "komodo 3000" + komodoLogoReset + " (o el puerto de tu app)")
 	fmt.Println()
 
-	return cfg, nil
+	return komodoCfg, nil
 }
 
-// RunClientWizard ejecuta el wizard interactivo para configurar smuf
-func RunClientWizard() (*ClientConfig, error) {
-	printLogo()
-	fmt.Println(logoBold + "  Conectar a tu servidor" + logoReset)
-	fmt.Println(logoGray + "  3 pasos y listo." + logoReset)
+// KomodoRunClientWizard ejecuta el wizard interactivo para configurar komodo
+func KomodoRunClientWizard() (*ClientConfig, error) {
+	komodoPrintLogo()
+	fmt.Println(komodoLogoBold + "  Conectar a tu servidor" + komodoLogoReset)
+	fmt.Println(komodoLogoGray + "  3 pasos y listo." + komodoLogoReset)
 	fmt.Println()
 
-	cfg := &ClientConfig{}
+	komodoCfg := &ClientConfig{ControlTLSMode: "tls"}
 
 	// Paso 1: Servidor
-	fmt.Println(logoGray + "  [1/3] Servidor" + logoReset)
-	if err := survey.AskOne(&survey.Input{
+	fmt.Println(komodoLogoGray + "  [1/3] Servidor" + komodoLogoReset)
+	if komodoErr := survey.AskOne(&survey.Input{
 		Message: "Dirección de tu servidor:",
-		Help:    "El dominio o IP donde instalaste smuf-server\nEjemplo: miapp.com:7000 o 123.45.67.89:7000",
+		Help:    "El dominio o IP donde instalaste komodo-server\nEjemplo: miapp.com:7000 o 123.45.67.89:7000",
 		Default: "localhost:7000",
-	}, &cfg.Server, survey.WithValidator(survey.Required)); err != nil {
-		return nil, err
+	}, &komodoCfg.Server, survey.WithValidator(survey.Required)); komodoErr != nil {
+		return nil, komodoErr
+	}
+	if komodoLoopbackServer(komodoCfg.Server) {
+		komodoCfg.ControlTLSMode = "plaintext"
+		komodoCfg.InsecureMode = "loopback"
 	}
 	fmt.Println()
 
 	// Paso 2: Token
-	fmt.Println(logoGray + "  [2/3] Token" + logoReset)
-	if err := survey.AskOne(&survey.Input{
+	fmt.Println(komodoLogoGray + "  [2/3] Token" + komodoLogoReset)
+	if komodoErr := survey.AskOne(&survey.Input{
 		Message: "Pega el token del servidor:",
-		Help:    "El token que se generó cuando configuraste smuf-server\nSi no tienes token, déjalo vacío",
-	}, &cfg.AuthToken); err != nil {
-		return nil, err
+		Help:    "Obligatorio fuera de loopback. Solo el desarrollo local explícito puede dejarlo vacío.",
+	}, &komodoCfg.AuthToken); komodoErr != nil {
+		return nil, komodoErr
+	}
+	if komodoCfg.AuthToken == "" && komodoCfg.InsecureMode != "loopback" {
+		return nil, fmt.Errorf("el token es obligatorio para servidores fuera de loopback")
 	}
 	fmt.Println()
 
 	// Paso 3: Subdominio fijo (opcional)
-	fmt.Println(logoGray + "  [3/3] Subdominio (opcional)" + logoReset)
-	if err := survey.AskOne(&survey.Input{
+	fmt.Println(komodoLogoGray + "  [3/3] Subdominio (opcional)" + komodoLogoReset)
+	if komodoErr := survey.AskOne(&survey.Input{
 		Message: "Subdominio fijo (vacío = aleatorio cada vez):",
 		Help:    "Ej: 'miapp' → miapp.tudominio.com siempre\nDeja vacío para un ID aleatorio diferente cada vez.",
-	}, &cfg.Subdomain); err != nil {
-		return nil, err
+	}, &komodoCfg.Subdomain); komodoErr != nil {
+		return nil, komodoErr
 	}
 	fmt.Println()
 
 	// Guardar automáticamente
-	if err := saveClientEnv(cfg); err != nil {
-		fmt.Printf(logoRed+"  ⚠"+logoReset+" No se pudo guardar la configuración: %v\n", err)
+	if komodoErr := komodoSaveClientEnv(komodoCfg); komodoErr != nil {
+		fmt.Printf(komodoLogoGreen+"  ⚠"+komodoLogoReset+" No se pudo guardar la configuración: %v\n", komodoErr)
 	} else {
-		fmt.Println(logoRed + "  ✓" + logoReset + " Configuración guardada en tu perfil de usuario")
+		fmt.Println(komodoLogoGreen + "  ✓" + komodoLogoReset + " Configuración guardada en tu perfil de usuario")
 	}
 
 	// Resumen final
 	fmt.Println()
-	fmt.Println(logoBold + "  ¡Listo!" + logoReset + " Ahora solo ejecuta:")
+	fmt.Println(komodoLogoBold + "  ¡Listo!" + komodoLogoReset + " Ahora solo ejecuta:")
 	fmt.Println()
-	if cfg.Subdomain != "" {
-		fmt.Println("    " + logoBold + "smuf 3000" + logoReset + logoGray + "   (o el puerto de tu app)" + logoReset)
-		fmt.Println(logoGray + "    Tu URL será siempre: " + cfg.Subdomain + ".tudominio.com" + logoReset)
+	if komodoCfg.Subdomain != "" {
+		fmt.Println("    " + komodoLogoBold + "komodo 3000" + komodoLogoReset + komodoLogoGray + "   (o el puerto de tu app)" + komodoLogoReset)
+		fmt.Println(komodoLogoGray + "    Tu URL será siempre: " + komodoCfg.Subdomain + ".tudominio.com" + komodoLogoReset)
 	} else {
-		fmt.Println("    " + logoBold + "smuf 3000" + logoReset + logoGray + "   (o el puerto de tu app)" + logoReset)
+		fmt.Println("    " + komodoLogoBold + "komodo 3000" + komodoLogoReset + komodoLogoGray + "   (o el puerto de tu app)" + komodoLogoReset)
 	}
 	fmt.Println()
 
-	return cfg, nil
+	return komodoCfg, nil
 }
 
-func generateSecureToken() (string, error) {
-	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
+func komodoGenerateSecureToken() (string, error) {
+	komodoB := make([]byte, 32)
+	if _, komodoErr := rand.Read(komodoB); komodoErr != nil {
+		return "", komodoErr
 	}
-	return hex.EncodeToString(b), nil
+	return hex.EncodeToString(komodoB), nil
 }
 
-// configPath devuelve la ruta al archivo de configuración del usuario.
-func configPath() string {
-	var base string
+// komodoConfigPath is the legacy shared file, read only for migration.
+func komodoConfigPath() string {
+	return filepath.Join(komodoConfigBase(), "komodo", "config.json")
+}
+
+func komodoRoleConfigPath(komodoRole string) string {
+	return filepath.Join(komodoConfigBase(), "komodo", komodoRole+".json")
+}
+
+func komodoConfigBase() string {
 	if runtime.GOOS == "windows" {
-		base = os.Getenv("APPDATA")
-		if base == "" {
-			base = os.Getenv("USERPROFILE")
+		if komodoBase := os.Getenv("APPDATA"); komodoBase != "" {
+			return komodoBase
 		}
+		return os.Getenv("USERPROFILE")
+	}
+	if komodoBase := os.Getenv("HOME"); komodoBase != "" {
+		return komodoBase
+	}
+	return "."
+}
+
+func komodoEnsureConfigDir(komodoPath string) error {
+	return os.MkdirAll(filepath.Dir(komodoPath), 0755)
+}
+
+func komodoSaveServerEnv(komodoCfg *ServerConfig) error {
+	komodoData := map[string]string{
+		"KOMODO_DOMAIN":              komodoCfg.Domain,
+		"KOMODO_AUTH_TOKEN":          komodoCfg.AuthToken,
+		"KOMODO_CONTROL_PORT":        komodoCfg.ControlPort,
+		"KOMODO_HTTP_PORT":           komodoCfg.HTTPPort,
+		"KOMODO_HTTPS_PORT":          komodoCfg.HTTPSPort,
+		"KOMODO_ACME_EMAIL":          komodoCfg.ACMEEmail,
+		"KOMODO_MAX_CONNS_PER_IP":    komodoCfg.MaxConnsPerIP,
+		"KOMODO_CONTROL_LISTEN_ADDR": komodoCfg.ControlListenAddr,
+		"KOMODO_HTTP_LISTEN_ADDR":    komodoCfg.HTTPListenAddr,
+		"KOMODO_HTTPS_LISTEN_ADDR":   komodoCfg.HTTPSListenAddr,
+		"KOMODO_CONTROL_TLS_MODE":    komodoCfg.ControlTLSMode,
+		"KOMODO_CONTROL_TLS_CERT":    komodoCfg.ControlTLSCert,
+		"KOMODO_CONTROL_TLS_KEY":     komodoCfg.ControlTLSKey,
+		"KOMODO_HTTPS_TLS_CERT":      komodoCfg.HTTPSTLSCert,
+		"KOMODO_HTTPS_TLS_KEY":       komodoCfg.HTTPSTLSKey,
+		"KOMODO_INSECURE_MODE":       komodoCfg.InsecureMode,
+	}
+	if komodoCfg.HTTPSEnabled {
+		komodoData["KOMODO_HTTPS"] = "true"
 	} else {
-		base = os.Getenv("HOME")
-		if base == "" {
-			base = "."
-		}
+		komodoData["KOMODO_HTTPS"] = "false"
 	}
-	return filepath.Join(base, "smuf", "config.json")
+	return komodoWriteRoleConfig("server", komodoData)
 }
 
-func ensureConfigDir(path string) error {
-	return os.MkdirAll(filepath.Dir(path), 0755)
+func komodoSaveClientEnv(komodoCfg *ClientConfig) error {
+	return komodoWriteRoleConfig("client", map[string]string{
+		"KOMODO_SERVER":           komodoCfg.Server,
+		"KOMODO_AUTH_TOKEN":       komodoCfg.AuthToken,
+		"KOMODO_SUBDOMAIN":        komodoCfg.Subdomain,
+		"KOMODO_CONTROL_TLS_MODE": komodoCfg.ControlTLSMode,
+		"KOMODO_TLS_SERVER_NAME":  komodoCfg.TLSServerName,
+		"KOMODO_TLS_CA_FILE":      komodoCfg.TLSCAFile,
+		"KOMODO_INSECURE_MODE":    komodoCfg.InsecureMode,
+	})
 }
 
-func saveServerEnv(cfg *ServerConfig) error {
-	path := configPath()
-	if err := ensureConfigDir(path); err != nil {
-		return err
+func komodoWriteRoleConfig(komodoRole string, komodoValues map[string]string) error {
+	komodoPath := komodoRoleConfigPath(komodoRole)
+	if komodoErr := komodoEnsureConfigDir(komodoPath); komodoErr != nil {
+		return komodoErr
 	}
-	data := map[string]string{
-		"SMUF_DOMAIN":         cfg.Domain,
-		"SMUF_AUTH_TOKEN":     cfg.AuthToken,
-		"SMUF_CONTROL_PORT":   cfg.ControlPort,
-		"SMUF_HTTP_PORT":      cfg.HTTPPort,
-		"SMUF_HTTPS_PORT":     cfg.HTTPSPort,
-		"SMUF_ACME_EMAIL":     cfg.ACMEEmail,
-		"SMUF_MAX_CONNS_PER_IP": cfg.MaxConnsPerIP,
+	komodoData, komodoErr := json.MarshalIndent(komodoValues, "", "  ")
+	if komodoErr != nil {
+		return komodoErr
 	}
-	if cfg.HTTPSEnabled {
-		data["SMUF_HTTPS"] = "true"
-	}
-	b, err := json.MarshalIndent(data, "", "  ")
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, b, 0600)
+	return os.WriteFile(komodoPath, komodoData, 0600)
 }
 
-func saveClientEnv(cfg *ClientConfig) error {
-	path := configPath()
-	if err := ensureConfigDir(path); err != nil {
-		return err
-	}
-	data := map[string]string{
-		"SMUF_SERVER":    cfg.Server,
-		"SMUF_AUTH_TOKEN": cfg.AuthToken,
-		"SMUF_SUBDOMAIN": cfg.Subdomain,
-	}
-	b, err := json.MarshalIndent(data, "", "  ")
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, b, 0600)
+var komodoServerEnvKeys = map[string]bool{
+	"KOMODO_DOMAIN": true, "KOMODO_AUTH_TOKEN": true, "KOMODO_CONTROL_PORT": true,
+	"KOMODO_HTTP_PORT": true, "KOMODO_HTTPS": true, "KOMODO_HTTPS_PORT": true,
+	"KOMODO_ACME_EMAIL": true, "KOMODO_ACME_CACHE": true, "KOMODO_MAX_CONNS_PER_IP": true,
+	"KOMODO_CONN_RATE_PER_MIN": true, "KOMODO_TCP_PORT_RANGE": true,
+	"KOMODO_CONTROL_LISTEN_ADDR": true, "KOMODO_HTTP_LISTEN_ADDR": true,
+	"KOMODO_HTTPS_LISTEN_ADDR": true, "KOMODO_CONTROL_TLS_MODE": true,
+	"KOMODO_CONTROL_TLS_CERT": true, "KOMODO_CONTROL_TLS_KEY": true,
+	"KOMODO_HTTPS_TLS_CERT": true, "KOMODO_HTTPS_TLS_KEY": true,
+	"KOMODO_CONTROL_LISTEN_HOST": true, "KOMODO_HTTP_LISTEN_HOST": true,
+	"KOMODO_HTTPS_LISTEN_HOST": true, "KOMODO_PUBLIC_HTTP_PORT": true,
+	"KOMODO_PUBLIC_HTTPS_PORT": true, "KOMODO_MAX_CONTROL_CONNS": true,
+	"KOMODO_MAX_PUBLIC_HTTP_CONNS": true, "KOMODO_MAX_PUBLIC_TCP_CONNS": true,
+	"KOMODO_MAX_STREAMS": true, "KOMODO_MAX_STREAMS_PER_TUNNEL": true,
+	"KOMODO_HANDSHAKE_TIMEOUT": true,
+	"KOMODO_SHUTDOWN_TIMEOUT":  true, "KOMODO_TCP_LISTEN_HOST": true,
+	"KOMODO_INSECURE_MODE": true,
 }
 
-// LoadEnvFile carga variables de entorno desde la config del usuario o un .env local.
-func LoadEnvFile() {
-	// 1. Intentar JSON de configuración de usuario
-	path := configPath()
-	if data, err := os.ReadFile(path); err == nil {
-		var cfg map[string]string
-		if err := json.Unmarshal(data, &cfg); err == nil {
-			for key, value := range cfg {
-				if os.Getenv(key) == "" {
-					os.Setenv(key, value)
-				}
-			}
-			return
-		}
-	}
+var komodoClientEnvKeys = map[string]bool{
+	"KOMODO_SERVER": true, "KOMODO_AUTH_TOKEN": true, "KOMODO_SUBDOMAIN": true,
+	"KOMODO_CONTROL_TLS_MODE": true, "KOMODO_TLS_SERVER_NAME": true,
+	"KOMODO_TLS_CA_FILE": true, "KOMODO_INSECURE_MODE": true,
+	"KOMODO_HANDSHAKE_TIMEOUT": true, "KOMODO_HTTP_PORT": true,
+}
 
-	// 2. Fallback a .env local (junto al ejecutable o en directorio actual)
-	envPath := ".env"
-	if exe, err := os.Executable(); err == nil {
-		altPath := filepath.Join(filepath.Dir(exe), ".env")
-		if _, err := os.Stat(altPath); err == nil {
-			envPath = altPath
-		}
-	}
+func KomodoLoadServerEnvFile() {
+	komodoLoadRoleEnv("server", komodoServerEnvKeys)
+}
 
-	data, err := os.ReadFile(envPath)
-	if err != nil {
+func KomodoLoadClientEnvFile() {
+	komodoLoadRoleEnv("client", komodoClientEnvKeys)
+}
+
+func komodoLoadRoleEnv(komodoRole string, komodoAllowed map[string]bool) {
+	komodoLoadDotEnv()
+	komodoLoadJSONConfig(komodoConfigPath(), komodoAllowed)
+	komodoLoadJSONConfig(komodoRoleConfigPath(komodoRole), komodoAllowed)
+}
+
+// KomodoLoadEnvFile retains the legacy loader for callers that have not selected a role.
+func KomodoLoadEnvFile() {
+	if komodoLoadJSONConfig(komodoConfigPath(), nil) {
 		return
 	}
+	komodoLoadDotEnv()
+}
 
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
+func komodoLoadJSONConfig(komodoPath string, komodoAllowed map[string]bool) bool {
+	komodoData, komodoErr := os.ReadFile(komodoPath)
+	if komodoErr != nil {
+		return false
+	}
+	var komodoValues map[string]string
+	if json.Unmarshal(komodoData, &komodoValues) != nil {
+		return false
+	}
+	for komodoKey, komodoValue := range komodoValues {
+		if (komodoAllowed == nil || komodoAllowed[komodoKey]) && os.Getenv(komodoKey) == "" {
+			_ = os.Setenv(komodoKey, komodoValue)
+		}
+	}
+	return true
+}
+
+func komodoLoadDotEnv() {
+	komodoEnvPath := ".env"
+	if komodoExe, komodoErr := os.Executable(); komodoErr == nil {
+		komodoAltPath := filepath.Join(filepath.Dir(komodoExe), ".env")
+		if _, komodoErr := os.Stat(komodoAltPath); komodoErr == nil {
+			komodoEnvPath = komodoAltPath
+		}
+	}
+	komodoData, komodoErr := os.ReadFile(komodoEnvPath)
+	if komodoErr != nil {
+		return
+	}
+	for _, komodoLine := range strings.Split(string(komodoData), "\n") {
+		komodoLine = strings.TrimSpace(komodoLine)
+		if komodoLine == "" || strings.HasPrefix(komodoLine, "#") {
 			continue
 		}
-		parts := strings.SplitN(line, "=", 2)
-		if len(parts) == 2 {
-			key := strings.TrimSpace(parts[0])
-			value := strings.TrimSpace(parts[1])
-			if os.Getenv(key) == "" {
-				os.Setenv(key, value)
+		komodoParts := strings.SplitN(komodoLine, "=", 2)
+		if len(komodoParts) == 2 {
+			komodoKey := strings.TrimSpace(komodoParts[0])
+			komodoValue := strings.TrimSpace(komodoParts[1])
+			if os.Getenv(komodoKey) == "" {
+				_ = os.Setenv(komodoKey, komodoValue)
 			}
 		}
 	}
 }
 
-// ShouldRunWizard determina si debemos mostrar el wizard interactivo
-func ShouldRunWizard(args []string) bool {
+func komodoLoopbackServer(komodoAddr string) bool {
+	komodoHost, _, komodoErr := net.SplitHostPort(komodoAddr)
+	if komodoErr != nil {
+		return false
+	}
+	komodoHost = strings.TrimSuffix(strings.ToLower(strings.Trim(komodoHost, "[]")), ".")
+	if komodoHost == "localhost" || strings.HasSuffix(komodoHost, ".localhost") {
+		return true
+	}
+	komodoIp := net.ParseIP(komodoHost)
+	return komodoIp != nil && komodoIp.IsLoopback()
+}
+
+// KomodoShouldRunWizard determina si debemos mostrar el wizard interactivo
+func KomodoShouldRunWizard(komodoArgs []string) bool {
 	// Si hay argumentos -h, --help, etc., no wizard
-	for _, arg := range args {
-		if strings.HasPrefix(arg, "-") {
+	for _, komodoArg := range komodoArgs {
+		if strings.HasPrefix(komodoArg, "-") {
 			return false
 		}
 	}

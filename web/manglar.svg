@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 300" fill="#103f33">
+ <defs>
+  <g id="tree">
+   <path d="M75 186Q115 129 61 54L81 55L108 94L111 36H125Q108 147 187 68L195 78Q124 133 145 171L119 147Z"/>
+   <path d="M-39 44Q-16 5 38 16C97-18 159 0 174 32C203 11 267 51 228 79Q162 106 133 76C96 113 68 84 54 80Q-12 103-39 44"/>
+   <path fill="none" stroke="currentColor" stroke-width="8" d="M20 200Q27 154 86 158Q127 144 116 102Q114 150 157 157Q197 159 200 200M56 202Q56 162 95 153L132 140Q177 166 171 202M98 190L110 149L136 201"/>
+   <path d="M26 69q2 61 7 52l4-52m6 0q1 48 5 39l3-40m136 6q0 50 6 46l3-52"/>
+  </g>
+  <g id="grass">
+   <path d="M0 0Q-48-82-78-84Q-50-47-43 0Q-100-53-114-41L-64 4H68Q89-30 128-62Q64-54 42-16Q53-65 83-98Q30-82 21-19Q19-101-25-122Q-7-68 0 0"/>
+   <path d="M-24-9Q-41-86-57-114M39-18Q86-106 110-116" fill="none" stroke="currentColor" stroke-width="4"/>
+   <path d="m-55-104-14-26m168 25 19-16" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g id="bank">
+   <use xlink:href="#tree" color="#bbedd1" fill="#bbedd1" transform="translate(260 110) scale(.52)"/>
+   <use xlink:href="#tree" color="#79d7a7" fill="#79d7a7" transform="translate(128 79) scale(.7)"/>
+   <use xlink:href="#tree" color="#207454" fill="#207454" transform="translate(0 10)"/>
+   <path fill="#209668" d="M0 214Q136 175 244 201Q332 186 419 212L0 232Z"/>
+   <use xlink:href="#grass" color="#13573c" fill="#13573c" transform="translate(153 231) scale(.68)"/>
+   <use xlink:href="#grass" color="#082f25" fill="#082f25" transform="translate(32 254)"/>
+  </g>
+ </defs>
+ <path fill="#bbedd1" d="M0 213Q353 199 593 210T1087 204T1600 208V300H0Z"/>
+ <path fill="#69f6ae" d="M0 235Q379 229 580 222T1153 222T1600 214V300H0Z"/>
+ <use xlink:href="#bank"/>
+ <use xlink:href="#bank" transform="translate(1600 -6) scale(-1 1)"/>
+ <path d="M0 220Q222 238 457 275Q735 304 994 277Q1366 207 1600 232V300H0Z" fill="#157250"/>
+ <path d="M0 230Q197 231 403 272Q636 294 939 282Q1463 267 1600 217V300H0Z" fill="#082f25"/>
+ <g stroke="#fff8f1" stroke-width="4" stroke-linecap="round"><path d="M342 224h138m40 0h12m605 6h107m-284 9h80m-470 5h73m13 0h31m354 13h64M449 258h94"/></g>
+ <g stroke="#082f25" stroke-width="4">
+  <path fill="#69f6ae" d="M713 254Q718 230 744 228Q756 187 785 209Q818 187 849 211Q866 224 873 252Z"/>
+  <circle cx="764" cy="219" r="13" fill="#fff8f1"/><circle cx="803" cy="219" r="18" fill="#fff8f1"/>
+  <circle cx="760" cy="222" r="5"/><circle cx="798" cy="223" r="8"/>
+  <path d="m741 240 4-4m13 4 4-4m18 6q13 9 23-5" fill="none" stroke-linecap="round"/>
+  <path d="M694 253h201m-170 10h47m59 0h41" stroke-linecap="round"/>
+ </g>
+</svg>

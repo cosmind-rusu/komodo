@@ -4,11 +4,20 @@ Releases are driven by version tags and GoReleaser. Publishing is a separate mai
 
 ## Before tagging
 
-1. Use Go 1.26.3 or newer, matching `go.mod` and the release workflow.
-2. Run `go fmt ./...`, `go vet ./...`, `go test ./...`, and `go build ./...`.
-3. Confirm that the CI toolchain also satisfies the minimum version in `go.mod`.
-4. Review the release notes and public documentation for version, protocol, configuration, and security changes.
-5. Choose a semantic version tag such as `v0.5.0`. This is an example, not a statement that a release with that version exists.
+1. Use Go 1.26.3 or newer, matching `go.mod`, CI, the Docker build, and the release workflow. The canonical module path is `github.com/cosmind-rusu/komodo`.
+2. Run formatting and the required read-only checks:
+
+   ```bash
+   go fmt ./...
+   go test -mod=readonly ./...
+   go vet -mod=readonly ./...
+   go build -mod=readonly ./...
+   ```
+
+3. Review integration coverage for TLS verification, authentication, ACME host policy, redirects, connection and stream limits, dashboard authentication, half-close, immediate TCP readiness, role-file migration, and shutdown.
+4. Run `go test -mod=readonly -race ./...` in an environment with CGO and a C compiler when possible. Record the result explicitly if it cannot be run. The recent local Windows environment could not run it because gcc was unavailable. CI on Linux also declares `go test -race -mod=readonly ./...` with `CGO_ENABLED=1`, but that GitHub job was not executed or observed for this change.
+5. Check that CI uses the version declared by `go.mod` and review the release notes and public documentation for version, protocol, configuration, security, and migration changes.
+6. Choose a semantic version tag such as `v0.5.0`. This is an example, not a statement that a release with that version exists.
 
 ## Automated release
 
@@ -22,7 +31,7 @@ git push origin v0.5.0
 A tag matching `v*` triggers `.github/workflows/release.yml`. The workflow:
 
 1. checks out the full Git history;
-2. sets up Go 1.26.3;
+2. reads the Go version from `go.mod`;
 3. runs `go test ./...`;
 4. runs GoReleaser v2 with `release --clean`.
 
@@ -36,10 +45,11 @@ Windows arm64 is explicitly excluded. CGO is disabled, and version, commit, and 
 
 ## Publish the draft
 
-1. Open [Releases](https://github.com/cosmind-rusu/smuf/releases).
+1. Open Releases.
 2. Inspect the draft version, commit, changelog, and every artifact.
 3. Verify the archive contents and checksums.
-4. Publish only when the intended binaries are present and tested.
+4. Confirm that the release binaries contain the protocol and security behavior described in the documentation. A source-tree change is not proof that an older archive includes it.
+5. Publish only when the intended binaries are present and tested.
 
 A completed automation run does not make the draft publicly available by itself.
 
@@ -56,11 +66,21 @@ Inspect its output before distributing anything. Cross-compilation alone is not 
 For a single local binary with explicit version metadata:
 
 ```bash
-go build -ldflags="-X main.version=v0.5.0 -X main.commit=$(git rev-parse --short HEAD) -X main.date=$(date -u +%Y-%m-%d)" -o smuf ./cmd/smuf
-go build -ldflags="-X main.version=v0.5.0 -X main.commit=$(git rev-parse --short HEAD) -X main.date=$(date -u +%Y-%m-%d)" -o smuf-server ./cmd/smuf-server
+go build -ldflags="-X main.komodoVersion=v0.5.0 -X main.komodoCommit=$(git rev-parse --short HEAD) -X main.komodoDate=$(date -u +%Y-%m-%d)" -o komodo ./cmd/komodo
+go build -ldflags="-X main.komodoVersion=v0.5.0 -X main.komodoCommit=$(git rev-parse --short HEAD) -X main.komodoDate=$(date -u +%Y-%m-%d)" -o komodo-server ./cmd/komodo-server
 ```
 
 Without those linker variables, `-v` reports `dev`.
+
+## Deployment claims
+
+Build, test, and release checks do not validate external networking. Keep these claims separate in release notes:
+
+- Docker image build and Compose startup require their own execution.
+- ACME issuance, renewal, DNS, and public challenge routes require a real environment.
+- Functional limit tests are not benchmarks or load tests.
+
+The recent implementation did not perform those Docker or ACME validations.
 
 ## Pre-release tags and changelog
 
